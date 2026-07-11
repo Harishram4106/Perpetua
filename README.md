@@ -3,7 +3,7 @@
   <p><b>Workflow Engine and Orchestration Platform for Durable Execution</b></p>
   
   <p>
-    <a href="https://github.com/your-org/perpetua/actions"><img src="https://github.com/your-org/perpetua/workflows/CI/badge.svg" alt="Build Status"></a>
+    <a href="https://github.com/Harishram4106/Perpertua/actions"><img src="https://github.com/Harishram4106/Perpertua/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License"></a>
   </p>
 </div>
@@ -65,8 +65,8 @@ Modern applications require orchestrating complex distributed tasks—payments, 
 ### Docker (Recommended)
 You can launch the entire stack (Postgres, API, Worker, and Frontend) with a single command:
 ```bash
-git clone https://github.com/your-org/perpetua.git
-cd perpetua
+git clone https://github.com/Harishram4106/Perpertua.git
+cd Perpertua
 cp .env.example .env
 docker-compose up -d
 ```
