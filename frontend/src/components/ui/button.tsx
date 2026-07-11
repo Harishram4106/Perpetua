@@ -13,23 +13,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] disabled:pointer-events-none disabled:opacity-50",
           {
-            "bg-blue-600 text-white hover:bg-blue-600/90":
+            "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]":
               variant === "default",
-            "bg-red-500 text-white hover:bg-red-500/90":
+            "bg-[var(--status-critical)] text-white hover:brightness-110":
               variant === "destructive",
-            "border border-slate-200 bg-white hover:bg-slate-100 hover:text-slate-900":
+            "border border-[var(--border-strong)] bg-transparent text-[var(--text-1)] hover:bg-[var(--surface-2)]":
               variant === "outline",
-            "bg-slate-100 text-slate-900 hover:bg-slate-100/80":
+            "bg-[var(--surface-3)] text-[var(--text-1)] hover:bg-[var(--border-strong)]":
               variant === "secondary",
-            "hover:bg-slate-100 hover:text-slate-900": variant === "ghost",
-            "text-blue-600 underline-offset-4 hover:underline":
+            "text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text-1)]":
+              variant === "ghost",
+            "text-[var(--accent)] underline-offset-4 hover:underline":
               variant === "link",
-            "h-10 px-4 py-2": size === "default",
-            "h-9 rounded-md px-3": size === "sm",
-            "h-11 rounded-md px-8": size === "lg",
-            "h-10 w-10": size === "icon",
+            "h-9 px-4 py-2": size === "default",
+            "h-8 rounded-md px-3 text-xs": size === "sm",
+            "h-10 rounded-md px-8": size === "lg",
+            "h-9 w-9": size === "icon",
           },
           className,
         )}

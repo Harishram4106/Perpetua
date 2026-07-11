@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
+/* ── Perpetua dark ops console tokens ─────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces */
+  --bg: #0b0b0e;
+  --surface: #131318;
+  --surface-2: #1a1a21;
+  --surface-3: #22222b;
+  --border: #26262e;
+  --border-strong: #34343e;
+
+  /* Ink */
+  --text-1: #f2f2f0;
+  --text-2: #a6a6b0;
+  --text-3: #6e6e7a;
+
+  /* Accent (dark categorical slot 1) */
+  --accent: #3987e5;
+  --accent-hover: #5598e7;
+  --accent-muted: rgba(57, 135, 229, 0.14);
+
+  /* Status — validated for the dark surface; always paired with a label */
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-serious: #ec835a;
+  --status-critical: #d03b3b;
+  --status-neutral: #6e6e7a;
+  --status-running: #3987e5;
+
+  /* Series (dark categorical, fixed order) for timeline/event identity */
+  --series-1: #3987e5; /* blue    — workflow lifecycle */
+  --series-2: #199e70; /* aqua    — activities */
+  --series-3: #c98500; /* yellow  — timers */
+  --series-5: #9085e9; /* violet  — signals / patches */
+  --series-6: #e66767; /* red     — failures */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text-1);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-muted);
+}
+
+/* Recessive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Running-status pulse dot */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.status-dot-pulse {
+  animation: status-pulse 1.6s ease-in-out infinite;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
 }

@@ -43,10 +43,19 @@ export interface WorkerInfo {
 }
 
 export interface SchedulerSummary {
-  enqueued_tasks: number;
-  active_leases: number;
-  expired_leases: number;
-  oldest_queued_task_age_seconds: number;
+  task_backlog: {
+    resumable_phase2_reclaimable: number;
+    expired_lease_no_side_effect: number;
+    pending_workflow_tasks: number;
+    fresh_activity_tasks: number;
+    retry_eligible_activity_tasks: number;
+    retry_delayed_activity_tasks: number;
+    currently_leased_activity_tasks: number;
+  };
+  execution_health: { total: number; running: number; cancel_requested: number; terminal: number };
+  worker_pressure: any[];
+  soonest_lease_expiry_utc: string | null;
+  backlog_by_workflow_type: any[];
 }
 
 export interface ReconciliationSummary {

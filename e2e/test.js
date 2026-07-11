@@ -33,7 +33,7 @@ async function runAcceptance() {
         // 1. Login / auth bootstrap
         console.log("Navigating to login...");
         await page.goto(`${BASE_URL}/login`);
-        await page.type('input', TENANT_TOKEN);
+        await page.type('textarea', TENANT_TOKEN);
         await page.click('button[type="submit"]');
         
         // Wait for redirect to /app/executions
@@ -55,9 +55,9 @@ async function runAcceptance() {
         // 3. Tenant workflow start
         console.log("Navigating to start workflow...");
         await page.goto(`${BASE_URL}/app/start`);
-        await page.waitForSelector('input[placeholder="e.g. MyWorkflow"]');
+        await page.waitForSelector('input[placeholder="e.g. order_demo"]');
         
-        await page.type('input[placeholder="e.g. MyWorkflow"]', 'order_demo');
+        await page.type('input[placeholder="e.g. order_demo"]', 'order_demo');
         
         await Promise.all([
             page.waitForNavigation(),
@@ -110,7 +110,7 @@ async function runAcceptance() {
         // Logout & Login Admin
         await page.evaluate(() => localStorage.clear());
         await page.goto(`${BASE_URL}/login`);
-        await page.type('input', ADMIN_TOKEN);
+        await page.type('textarea', ADMIN_TOKEN);
         await page.click('button[type="submit"]');
         await page.waitForNavigation();
         
@@ -201,7 +201,7 @@ async function runAcceptance() {
 
         // Tenant on Admin route
         await page.goto(`${BASE_URL}/login`);
-        await page.type('input', TENANT_TOKEN);
+        await page.type('textarea', TENANT_TOKEN);
         await page.click('button[type="submit"]');
         await page.waitForNavigation();
         

@@ -21,8 +21,8 @@ describe("Tenant ExecutionsPage", () => {
       isFetching: false,
     } as any);
 
-    render(<ExecutionsPage />);
-    expect(screen.getByText("Loading executions...")).toBeInTheDocument();
+    const { container } = render(<ExecutionsPage />);
+    expect(container.querySelectorAll(".skeleton").length).toBeGreaterThan(0);
   });
 
   it("renders error state", () => {
@@ -35,7 +35,7 @@ describe("Tenant ExecutionsPage", () => {
     } as any);
 
     render(<ExecutionsPage />);
-    expect(screen.getByText("Error loading executions.")).toBeInTheDocument();
+    expect(screen.getByText("Failed to load executions")).toBeInTheDocument();
   });
 
   it("renders data correctly using array response", () => {
@@ -60,7 +60,8 @@ describe("Tenant ExecutionsPage", () => {
 
     expect(screen.getByText("test-exec-1")).toBeInTheDocument();
     expect(screen.getByText("TestWorkflow")).toBeInTheDocument();
-    expect(screen.getByText("RUNNING")).toBeInTheDocument();
+    // "RUNNING" appears both as a filter pill and as the row's status badge.
+    expect(screen.getAllByText("RUNNING").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("5")).toBeInTheDocument();
   });
 });

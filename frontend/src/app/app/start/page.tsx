@@ -2,15 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PlayCircle } from "lucide-react";
 import { useStartWorkflow } from "@/lib/api/hooks";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-  CardDescription,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -21,6 +16,15 @@ export default function StartWorkflowPage() {
   const [error, setError] = useState("");
   const router = useRouter();
   const startMutation = useStartWorkflow();
+
+  const payloadValid = (() => {
+    try {
+      JSON.parse(payloadStr);
+      return true;
+    } catch {
+      return false;
+    }
+  })();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,14 +38,14 @@ export default function StartWorkflowPage() {
     let parsedPayload = {};
     try {
       parsedPayload = JSON.parse(payloadStr);
-    } catch (e) {
+    } catch {
       setError("Payload must be valid JSON");
       return;
     }
 
     startMutation.mutate(
       {
-        workflow_type: type,
+        workflow_type: type.trim(),
         workflow_version: version.trim() || undefined,
         input: parsedPayload,
       },
@@ -57,55 +61,70 @@ export default function StartWorkflowPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Start Workflow</h1>
+    <div className="max-w-2xl">
+      <PageHeader
+        title="Start workflow"
+        description="Create a new durable execution. You'll be taken to its live detail view."
+      />
 
       <Card>
         <form onSubmit={handleSubmit}>
-          <CardHeader>
-            <CardTitle>Configuration</CardTitle>
-            <CardDescription>Start a new workflow execution.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Workflow Type</label>
-              <Input
-                placeholder="e.g. MyWorkflow"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-              />
+          <CardContent className="space-y-5 pt-6">
+            <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
+                  Workflow type
+                </label>
+                <Input
+                  placeholder="e.g. order_demo"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  className="font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
+                  Version
+                </label>
+                <Input
+                  placeholder="latest"
+                  value={version}
+                  onChange={(e) => setVersion(e.target.value)}
+                  className="font-mono"
+                />
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Version (Optional)</label>
-              <Input
-                placeholder="e.g. 1"
-                value={version}
-                onChange={(e) => setVersion(e.target.value)}
-              />
-              <p className="text-xs text-slate-500">
-                Leaves blank to use the latest version.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium">
-                Input Payload (JSON)
-              </label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">
+                  Input payload (JSON)
+                </label>
+                <span
+                  className="text-xs"
+                  style={{
+                    color: payloadValid ? "var(--status-good)" : "var(--status-critical)",
+                  }}
+                >
+                  {payloadValid ? "valid" : "invalid JSON"}
+                </span>
+              </div>
               <textarea
-                className="flex min-h-[200px] w-full rounded-md border border-slate-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 value={payloadStr}
                 onChange={(e) => setPayloadStr(e.target.value)}
+                rows={10}
+                spellCheck={false}
+                className="w-full resize-y rounded-md border border-[var(--border-strong)] bg-[var(--bg)] p-3 font-mono text-xs leading-relaxed text-[var(--text-1)] placeholder:text-[var(--text-3)] focus-visible:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
               />
             </div>
 
-            {error && <p className="text-sm text-red-500">{error}</p>}
-          </CardContent>
-          <CardFooter>
+            {error && <p className="text-xs text-[var(--status-critical)]">{error}</p>}
+
             <Button type="submit" disabled={startMutation.isPending}>
-              {startMutation.isPending ? "Starting..." : "Start Workflow"}
+              <PlayCircle className="mr-2 h-4 w-4" />
+              {startMutation.isPending ? "Starting…" : "Start workflow"}
             </Button>
-          </CardFooter>
+          </CardContent>
         </form>
       </Card>
     </div>
