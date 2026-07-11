@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import { useAuditEvents } from "@/lib/api/hooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -68,7 +70,7 @@ export default function AuditPage() {
                   data.map((e) => (
                     <TableRow key={e.id}>
                       <TableCell className="text-xs text-slate-500">
-                        {new Date(e.created_at + "Z").toLocaleString()}
+                        {parseApiDate(e.created_at).toLocaleString()}
                       </TableCell>
                       <TableCell className="font-medium">
                         {e.action_type}

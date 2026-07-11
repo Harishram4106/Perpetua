@@ -128,6 +128,7 @@ class LightweightExecutionSummary(BaseModel):
     cancel_requested_at: datetime | None = None
     terminal_reason: str | None = None
     current_seq:   int
+    tenant_id:     str | None = None
 
 
 class ExecutionSummary(BaseModel):
@@ -163,6 +164,7 @@ class ExecutionDetail(BaseModel):
     deadline_at:   datetime | None = None
     cancel_requested_at: datetime | None = None
     terminal_reason: str | None = None
+    result:        Any | None = None
     events:        list[EventSchema]
     tasks:         list[TaskSchema]
     side_effects:  list[SideEffectSchema]

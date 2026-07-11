@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import { use } from "react";
 import { format } from "date-fns";
 import { useExecutionDetail, useCancelExecution } from "@/lib/api/hooks";
@@ -24,7 +26,10 @@ export default function ExecutionDetailPage({
       </div>
     );
 
-  const { execution, diagnosis } = detail as any;
+  // The API returns execution fields flat at the top level, with
+  // events/tasks/diagnosis alongside them.
+  const execution = detail as any;
+  const { diagnosis, derived_state } = detail as any;
   const isTerminal = [
     "COMPLETED",
     "FAILED",
@@ -72,14 +77,14 @@ export default function ExecutionDetailPage({
 
               <span className="text-slate-500">Created At</span>
               <span className="col-span-2">
-                {format(new Date(execution.created_at + "Z"), "PPpp")}
+                {format(parseApiDate(execution.created_at), "PPpp")}
               </span>
 
               {execution.deadline_at && (
                 <>
                   <span className="text-slate-500">Deadline</span>
                   <span className="col-span-2">
-                    {format(new Date(execution.deadline_at + "Z"), "PPpp")}
+                    {format(parseApiDate(execution.deadline_at), "PPpp")}
                   </span>
                 </>
               )}
@@ -119,7 +124,7 @@ export default function ExecutionDetailPage({
 
               <span className="text-slate-500">Derived State</span>
               <span className="col-span-2">
-                {diagnosis?.derived_state || "None"}
+                {derived_state || "None"}
               </span>
             </div>
           </CardContent>

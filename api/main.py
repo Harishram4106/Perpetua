@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from api.auth import Principal, require_admin, require_user
 from common.workflows import WORKFLOW_REGISTRY
+import workflows  # noqa: F401 — populates WORKFLOW_REGISTRY with the deployed workflow definitions
 from common.db import get_session, engine as db_engine
 from common.models import (
     Event, Task, WorkflowExecution, AdminAuditEvent, SideEffect,
@@ -57,18 +58,37 @@ import time
 
 logger = setup_logging("perpetua-api")
 
-app = FastAPI(
-    title="Perpetua API",
-    description="SaaS Workflow Orchestration Engine\n\nThis API provides programmatic access to start, signal, cancel, and monitor durable workflows.",
-    version="1.0.0",
-    contact={"name": "Perpetua Support", "email": "support@perpetua.dev"},
-)
-
 # Standard Error Models for OpenAPI
 from pydantic import BaseModel
 class ErrorModel(BaseModel):
     detail: str
-    
+
+
+# ── CORS ──────────────────────────────────────────────────────────────────────
+
+_cors_origins_raw = os.environ.get("PERPETUA_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()]
+
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
+
+from importlib.metadata import version as _pkg_version, PackageNotFoundError
+
+try:
+    _PERPETUA_VERSION = _pkg_version("perpetua")
+except PackageNotFoundError:
+    _PERPETUA_VERSION = "0.0.0-dev"
+
+app = FastAPI(
+    title="Perpetua — Workflow Engine",
+    description="Durable Workflow Orchestration Engine\n\nThis API provides programmatic access to start, signal, cancel, and monitor durable workflows.",
+    version=_PERPETUA_VERSION,
+)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Set up OTEL tracing for FastAPI and SQLAlchemy
 setup_telemetry("perpetua-api", app=app, engine=db_engine)
@@ -87,22 +107,6 @@ async def metrics_middleware(request: Request, call_next):
         latency = time.time() - start_time
         API_REQUESTS.labels(endpoint=request.url.path, method=request.method, status=status_code).inc()
         API_LATENCY.labels(endpoint=request.url.path).observe(latency)
-
-
-# ── CORS ──────────────────────────────────────────────────────────────────────
-
-_cors_origins_raw = os.environ.get("PERPETUA_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()]
-
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
-
-limiter = Limiter(key_func=get_remote_address, default_limits=["100/minute"])
-
-app = FastAPI(title="Perpetua — Workflow Engine", version="0.5.0")
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -620,6 +624,7 @@ def list_executions(
                 cancel_requested_at=ex.cancel_requested_at,
                 terminal_reason=ex.terminal_reason,
                 current_seq=ex.current_seq,
+                tenant_id=ex.tenant_id,
             )
             results.append(summary)
 
@@ -777,6 +782,10 @@ def get_execution(
             deadline_at=execution.deadline_at,
             cancel_requested_at=execution.cancel_requested_at,
             terminal_reason=execution.terminal_reason,
+            result=next(
+                (e.payload.get("result") for e in reversed(events) if e.event_type == "WorkflowCompleted"),
+                None,
+            ),
             events=[EventSchema.model_validate(e) for e in events],
             tasks=[TaskSchema.model_validate(t) for t in tasks],
             side_effects=[SideEffectSchema.model_validate(s) for s in side_effects],
@@ -1105,8 +1114,7 @@ def health_ready():
 def version_info():
     """Return build / version info."""
     return {
-        "version": "1.0.0",
+        "version": _PERPETUA_VERSION,
         "name": "Perpetua Engine",
-        "mode": "production-ready"
     }
 

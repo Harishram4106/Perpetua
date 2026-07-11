@@ -108,15 +108,20 @@ def setup_telemetry(service_name: str, app=None, engine=None):
     resource = Resource.create({"service.name": service_name})
     provider = TracerProvider(resource=resource)
     
-    # Export to console by default unless OTLP endpoint is provided
+    # Export to OTLP when an endpoint is configured. Console export must be
+    # opted into explicitly (PERPETUA_OTEL_CONSOLE=1) — it floods stdout and is
+    # only useful for local trace debugging.
     otlp_endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")
     if otlp_endpoint:
         exporter = OTLPSpanExporter(endpoint=otlp_endpoint)
-    else:
+    elif os.environ.get("PERPETUA_OTEL_CONSOLE") == "1":
         exporter = ConsoleSpanExporter()
-        
-    processor = BatchSpanProcessor(exporter)
-    provider.add_span_processor(processor)
+    else:
+        exporter = None
+
+    if exporter is not None:
+        processor = BatchSpanProcessor(exporter)
+        provider.add_span_processor(processor)
     trace.set_tracer_provider(provider)
     
     if app:

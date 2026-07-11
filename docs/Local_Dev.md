@@ -5,7 +5,7 @@ Copy `.env.example` to `.env` and configure:
 ```
 DATABASE_URL=postgresql+psycopg://perpetua:perpetua@localhost:5432/perpetua
 PERPETUA_JWT_SECRET=supersecret1234567890
-PERPETUA_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+PERPETUA_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
 ## Running Tests

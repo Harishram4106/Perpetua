@@ -20,6 +20,12 @@ engine = create_engine(DATABASE_URL, **engine_kwargs)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 
+def get_db_dependency() -> Session:
+    """FastAPI dependency form of get_session (plain generator, not a contextmanager)."""
+    with get_session() as session:
+        yield session
+
+
 @contextmanager
 def get_session() -> Session:
     """Yield a SQLAlchemy session; commit on success, rollback on error."""

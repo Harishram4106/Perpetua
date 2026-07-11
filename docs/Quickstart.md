@@ -44,7 +44,7 @@ You need to run four separate processes for a full deployment:
 
 ## Accessing the Platform
 
-- **Frontend Console**: `http://localhost:5173`
+- **Frontend Console**: `http://localhost:3000`
 - **OpenAPI Docs**: `http://localhost:8000/docs`
 - **Prometheus Metrics**: `http://localhost:8000/metrics`
 

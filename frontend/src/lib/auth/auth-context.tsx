@@ -46,9 +46,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!token && !isPublic) {
       router.push("/login");
+    } else if (!token && pathname === "/") {
+      router.push("/login");
     } else if (token && isAdminRoute && payload?.role !== "admin") {
       router.push("/app/executions");
-    } else if (token && pathname === "/login") {
+    } else if (token && (pathname === "/login" || pathname === "/")) {
       if (payload?.role === "admin") {
         router.push("/admin/dashboard");
       } else {

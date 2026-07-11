@@ -8,21 +8,24 @@ export interface WorkflowExecution {
   created_at: string;
   deadline_at: string | null;
   cancel_requested_at: string | null;
+  tenant_id?: string | null;
 }
 
-export interface ExecutionDetail {
-  execution: WorkflowExecution;
-  health: {
-    state: string;
-    is_terminal: boolean;
-    active_wait: string | null;
-  };
+// Execution fields arrive flat at the top level, with related collections
+// (events/tasks/side_effects/timers) and diagnosis alongside them.
+export interface ExecutionDetail extends WorkflowExecution {
+  input: any;
+  result: any | null;
+  updated_at: string;
   tasks: any[];
   side_effects: any[];
   timers: any[];
   latest_checkpoint_seq: number;
-  events?: any[];
+  is_replaying_from_checkpoint: boolean;
+  events: any[];
   diagnosis?: any;
+  derived_state?: string | null;
+  patch_decisions?: Record<string, boolean>;
 }
 
 export interface StartWorkflowRequest {

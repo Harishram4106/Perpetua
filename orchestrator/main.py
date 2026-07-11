@@ -20,6 +20,7 @@ import uuid
 from sqlalchemy import select, func
 
 import engine
+import workflows  # noqa: F401 — populates WORKFLOW_REGISTRY with the deployed workflow definitions
 from common.db import get_session, engine as db_engine
 from common.models import Event, WorkflowExecution, Task, Timer
 from common.scheduler import next_orchestrator_task

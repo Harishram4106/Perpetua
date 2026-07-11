@@ -11,7 +11,7 @@ def auth_a():
     # Helper to register and get a token for Org A
     res = client.post("/auth/register", json={"email": "usera_billing@test.com", "password": "password123"})
     if res.status_code == 400:
-        res = client.post("/auth/login", data={"username": "usera_billing@test.com", "password": "password123"})
+        res = client.post("/auth/login", json={"email": "usera_billing@test.com", "password": "password123"})
     token = res.json()["access_token"]
     
     headers = {"Authorization": f"Bearer {token}", "X-Tenant-ID": "org-billing"}
@@ -71,8 +71,75 @@ def test_billing_dashboard_and_quotas(auth_a):
     assert data["quota"]["executions_count"] == 101
     assert data["quota"]["executions_limit"] == 10000
 
-    # Verify checkout link generation (requires mock Stripe secret key)
-    # Using dummy prices in the backend
-    res = client.post("/billing/checkout", json={"plan_tier": "enterprise", "success_url": "http://localhost/success", "cancel_url": "http://localhost/cancel"}, headers=headers)
-    # This may fail with 500 if the mock dummy keys are sent to the real Stripe API, but if it fails with 500 we catch it.
-    assert res.status_code in (200, 500) 
+
+def test_checkout_session_creation(auth_a, monkeypatch):
+    """The checkout endpoint must pass tenant/plan metadata to Stripe and return the session URL."""
+    import stripe
+
+    captured = {}
+
+    def fake_create(**kwargs):
+        captured.update(kwargs)
+        class _Session:
+            url = "https://checkout.stripe.test/session_abc"
+        return _Session()
+
+    monkeypatch.setattr(stripe.checkout.Session, "create", fake_create)
+
+    res = client.post(
+        "/billing/checkout",
+        json={"plan_tier": "enterprise", "success_url": "http://localhost/success", "cancel_url": "http://localhost/cancel"},
+        headers=auth_a,
+    )
+    assert res.status_code == 200, res.text
+    assert res.json() == {"checkout_url": "https://checkout.stripe.test/session_abc"}
+    # The session must be linked back to the tenant so the webhook can apply the upgrade.
+    assert captured["client_reference_id"] == "org-billing"
+    assert captured["metadata"] == {"tenant_id": "org-billing", "plan_tier": "enterprise"}
+    assert captured["mode"] == "subscription"
+
+    # Unknown tier is rejected before any Stripe call.
+    res = client.post(
+        "/billing/checkout",
+        json={"plan_tier": "platinum", "success_url": "http://x", "cancel_url": "http://x"},
+        headers=auth_a,
+    )
+    assert res.status_code == 400
+
+
+def test_stripe_webhook_checkout_completed_upgrades_plan(auth_a, monkeypatch):
+    """A verified checkout.session.completed event must upsert the subscription and raise the quota."""
+    import stripe
+
+    event = {
+        "type": "checkout.session.completed",
+        "data": {"object": {
+            "client_reference_id": "org-billing",
+            "metadata": {"plan_tier": "pro"},
+            "customer": "cus_test_1",
+            "subscription": "sub_test_1",
+        }},
+    }
+    monkeypatch.setattr(stripe.Webhook, "construct_event", lambda payload, sig, secret: event)
+
+    # Ensure a quota row exists (created lazily on first workflow start).
+    res = client.post("/workflows/start", json={"workflow_type": "order_demo", "input": {}}, headers=auth_a)
+    assert res.status_code == 201
+
+    res = client.post("/billing/webhook", content=b"{}", headers={"Stripe-Signature": "sig"})
+    assert res.status_code == 200
+
+    with get_session() as db:
+        sub = db.query(BillingSubscription).filter_by(organization_id="org-billing").first()
+        assert sub is not None
+        assert sub.plan_tier == "pro"
+        assert sub.status == "active"
+        assert sub.stripe_subscription_id == "sub_test_1"
+        quota = db.query(OrganizationQuota).filter_by(organization_id="org-billing").first()
+        assert quota.executions_limit == 10000
+
+
+def test_stripe_webhook_rejects_bad_signature():
+    """An unverifiable payload must be rejected, not processed."""
+    res = client.post("/billing/webhook", content=b"{}", headers={"Stripe-Signature": "forged"})
+    assert res.status_code == 400

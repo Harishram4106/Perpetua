@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import {
   useReconciliationSummary,
   useReconciliationFindings,
@@ -90,7 +92,7 @@ export default function ReconciliationPage() {
           <CardContent>
             <div className="text-sm font-medium pt-1">
               {summary?.started_at
-                ? new Date(summary.started_at + "Z").toLocaleString()
+                ? parseApiDate(summary.started_at).toLocaleString()
                 : "Never"}
             </div>
           </CardContent>

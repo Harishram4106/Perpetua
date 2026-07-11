@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import Link from "next/link";
 import { format } from "date-fns";
 import { useExecutions } from "@/lib/api/hooks";
@@ -96,7 +98,7 @@ export default function ExecutionsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-slate-500">
-                    {format(new Date(ex.created_at + "Z"), "PPpp")}
+                    {format(parseApiDate(ex.created_at), "PPpp")}
                   </TableCell>
                   <TableCell className="text-slate-500">
                     {ex.current_seq}

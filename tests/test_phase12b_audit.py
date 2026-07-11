@@ -180,9 +180,10 @@ def test_corrupt_checkpoint_diagnosis_api(clean_db):
         ex = session.get(WorkflowExecution, execution_id)
         latest_checkpoint = session.query(ExecutionCheckpoint).filter_by(execution_id=execution_id).first()
         
+        # A malformed snapshot must fail to parse; anything else raising here is a real bug.
         try:
             state_view = WorkflowStateView.from_json(latest_checkpoint.state_snapshot)
-        except Exception:
+        except (KeyError, ValueError, TypeError):
             state_view = None
             
         ex.is_replaying_from_checkpoint = True

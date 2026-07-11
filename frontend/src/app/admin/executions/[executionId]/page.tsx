@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import { use } from "react";
 import { format } from "date-fns";
 import {
@@ -27,8 +29,10 @@ export default function AdminExecutionDetailPage({
   if (error || !detail)
     return <div className="p-8 text-red-500">Error loading execution.</div>;
 
+  // The API returns execution fields flat at the top level, with
+  // events/tasks/side_effects/timers/diagnosis alongside them.
+  const execution = detail as any;
   const {
-    execution,
     tasks,
     side_effects,
     timers,
@@ -212,7 +216,7 @@ export default function AdminExecutionDetailPage({
                       <Badge variant="outline">{t.status}</Badge>
                     </div>
                     <p className="text-slate-500">
-                      Fires at: {format(new Date(t.fire_at + "Z"), "PPpp")}
+                      Fires at: {format(parseApiDate(t.fire_at), "PPpp")}
                     </p>
                   </div>
                 ))}

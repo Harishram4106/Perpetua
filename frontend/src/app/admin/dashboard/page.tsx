@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import {
   useWorkers,
   useSchedulerSummary,
@@ -15,9 +17,10 @@ export default function AdminDashboard() {
   const { data: reconData } = useReconciliationSummary();
   const { data: auditData } = useAuditEvents();
 
-  const activeWorkers =
-    workersData?.workers.filter((w) => w.status === "online").length || 0;
-  const totalWorkers = workersData?.workers.length || 0;
+  // /admin/workers returns a bare array; liveness is HEALTHY | STALE | DEAD.
+  const workers = workersData || [];
+  const activeWorkers = workers.filter((w: any) => w.liveness === "HEALTHY").length;
+  const totalWorkers = workers.length;
 
   return (
     <div className="space-y-6">
@@ -71,7 +74,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {reconData?.unresolved_findings || 0}
+              {(reconData?.findings_count ?? 0) - (reconData?.auto_repairs_count ?? 0)}
             </div>
           </CardContent>
         </Card>
@@ -84,7 +87,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {auditData?.events?.slice(0, 5).map((event) => (
+              {auditData?.slice(0, 5).map((event: any) => (
                 <div
                   key={event.id}
                   className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0"
@@ -92,8 +95,8 @@ export default function AdminDashboard() {
                   <div>
                     <p className="font-medium text-sm">{event.action_type}</p>
                     <p className="text-xs text-slate-500">
-                      By {event.operator_sub} •{" "}
-                      {new Date(event.timestamp + "Z").toLocaleString()}
+                      By {event.operator} •{" "}
+                      {parseApiDate(event.created_at).toLocaleString()}
                     </p>
                   </div>
                   {event.execution_id && (
@@ -103,7 +106,7 @@ export default function AdminDashboard() {
                   )}
                 </div>
               ))}
-              {!auditData?.events?.length && (
+              {!auditData?.length && (
                 <p className="text-sm text-slate-500">
                   No recent audit events.
                 </p>

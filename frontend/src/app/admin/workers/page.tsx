@@ -1,5 +1,7 @@
 "use client";
 
+import { parseApiDate } from "@/lib/utils";
+
 import { useWorkers } from "@/lib/api/hooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -72,7 +74,7 @@ export default function WorkersPage() {
                       <TableCell>
                         <Badge
                           variant={
-                            w.liveness === "ALIVE" ? "success" : "destructive"
+                            w.liveness === "HEALTHY" ? "success" : "destructive"
                           }
                         >
                           {w.liveness}
@@ -80,7 +82,7 @@ export default function WorkersPage() {
                       </TableCell>
                       <TableCell>{w.max_leased_slots}</TableCell>
                       <TableCell className="text-xs text-slate-500">
-                        {new Date(w.last_heartbeat_at + "Z").toLocaleString()}
+                        {parseApiDate(w.last_heartbeat_at).toLocaleString()}
                       </TableCell>
                     </TableRow>
                   ))
