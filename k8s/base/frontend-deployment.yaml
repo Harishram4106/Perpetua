@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perpetua-frontend
+  namespace: perpetua
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: perpetua-frontend
+  template:
+    metadata:
+      labels:
+        app: perpetua-frontend
+        tier: frontend
+    spec:
+      containers:
+      - env:
+        - name: NEXT_PUBLIC_API_URL
+          value: https://api.perpetua.example.com
+        image: perpetua-frontend:latest
+        name: frontend
+        ports:
+        - containerPort: 3000
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi

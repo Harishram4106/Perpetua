@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perpetua-worker
+  namespace: perpetua
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: perpetua-worker
+  template:
+    metadata:
+      labels:
+        app: perpetua-worker
+        tier: backend
+    spec:
+      containers:
+      - command:
+        - python
+        - -m
+        - worker.main
+        envFrom:
+        - configMapRef:
+            name: perpetua-config
+        - secretRef:
+            name: perpetua-secrets
+        image: perpetua:latest
+        name: worker
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 2Gi
+          requests:
+            cpu: 500m
+            memory: 512Mi

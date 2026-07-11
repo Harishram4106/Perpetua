@@ -1,0 +1,70 @@
+{
+  "title": "Perpetua Workflows Dashboard",
+  "uid": "perpetua-workflows",
+  "panels": [
+    {
+      "title": "Active Workflows",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "perpetua_active_workflows",
+          "legendFormat": "Active"
+        }
+      ]
+    },
+    {
+      "title": "API Request Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(perpetua_api_requests_total[5m])",
+          "legendFormat": "{{endpoint}} - {{status}}"
+        }
+      ]
+    },
+    {
+      "title": "API Request Latency",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(perpetua_api_latency_seconds_sum[5m]) / rate(perpetua_api_latency_seconds_count[5m])",
+          "legendFormat": "{{endpoint}}"
+        }
+      ]
+    },
+    {
+      "title": "Activity Success/Failure Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(perpetua_activities_completed_total[5m])",
+          "legendFormat": "Completed"
+        },
+        {
+          "expr": "rate(perpetua_activities_failed_total[5m])",
+          "legendFormat": "Failed"
+        }
+      ]
+    },
+    {
+      "title": "Signal Processing Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(perpetua_signals_processed_total[5m])",
+          "legendFormat": "Signals Processed"
+        }
+      ]
+    },
+    {
+      "title": "Database Connection Errors",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "rate(perpetua_db_connection_errors_total[5m])",
+          "legendFormat": "Errors"
+        }
+      ]
+    }
+  ]
+}

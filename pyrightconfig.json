@@ -1,0 +1,23 @@
+{
+  "pythonVersion": "3.11",
+  "include": [
+    "api",
+    "common",
+    "orchestrator",
+    "worker",
+    "workflows",
+    "engine.py",
+    "tests"
+  ],
+  "exclude": [
+    "**/__pyrefly_virtual__/**",
+    ".gemini",
+    "**/.venv/**"
+  ],
+  "ignore": [
+    "**/__pyrefly_virtual__/**",
+    "/__pyrefly_virtual__/**"
+  ],
+  "venvPath": ".",
+  "venv": ".venv"
+}

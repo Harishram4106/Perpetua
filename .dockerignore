@@ -1,0 +1,49 @@
+# Perpetua — .dockerignore
+# Prevents non-source junk from being included in Docker build context
+
+# Python environments and artifacts
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+.tox/
+
+# Node / frontend build (handled by separate frontend stage)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Secrets
+.env
+.env.*
+*.secret
+
+# Git history (not needed in image)
+.git/
+.gitignore
+
+# Tests (not needed at runtime)
+tests/
+*.md
+DECISIONS.md
+
+# Local Postgres data
+*.sqlite3
+*.db
+docker-compose.override.yml

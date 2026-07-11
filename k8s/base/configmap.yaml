@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  DATABASE_URL: postgresql+psycopg://perpetua:perpetua@postgres:5432/perpetua
+  LOG_LEVEL: INFO
+  PERPETUA_CORS_ORIGINS: http://localhost:3000,https://perpetua.example.com
+kind: ConfigMap
+metadata:
+  name: perpetua-config
+  namespace: perpetua

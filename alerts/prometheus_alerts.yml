@@ -1,0 +1,38 @@
+groups:
+  - name: PerpetuaAlerts
+    rules:
+      - alert: HighAPIErrorRate
+        expr: rate(perpetua_api_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High API Error Rate on {{ $labels.endpoint }}"
+          description: "API is returning 5xx errors for more than 5% of requests in the last 5 minutes."
+
+      - alert: DatabaseConnectionErrors
+        expr: rate(perpetua_db_connection_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection errors detected"
+          description: "The engine is failing to connect to PostgreSQL."
+
+      - alert: HighActivityFailureRate
+        expr: sum(rate(perpetua_activities_failed_total[5m])) / sum(rate(perpetua_activities_completed_total[5m]) + rate(perpetua_activities_failed_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Activity Failure Rate"
+          description: "More than 10% of workflow activities have failed in the last 5 minutes."
+
+      - alert: TooManyActiveWorkflows
+        expr: perpetua_active_workflows > 10000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High number of active workflows"
+          description: "There are over 10,000 workflows currently running, which may indicate stuck workflows or a system bottleneck."
