@@ -8,6 +8,7 @@ from common.diagnosis import HEALTH_CORRUPT_CHECKPOINT
 from api.main import _run_diagnosis
 
 def test_malformed_checkpoint_fails_closed(clean_db):
+    import workflows.patch_demo
     """
     Test that a structurally malformed checkpoint snapshot halts progression
     and correctly marks the execution as corrupted in diagnosis.

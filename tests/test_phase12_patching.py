@@ -1,10 +1,12 @@
 import uuid
+import workflows.patch_demo
 
 from common.db import get_session
 from common.models import WorkflowExecution, Event, Task
 import engine
 
 def test_patch_evaluation(clean_db):
+    import workflows.patch_demo
     """
     Test that evaluating a patch for the first time writes a PatchEvaluated event
     and suspends the workflow, and on replay it returns the recorded boolean.

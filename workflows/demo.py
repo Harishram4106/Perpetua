@@ -18,5 +18,7 @@ charge_demo_def = WorkflowDefinition(
     version="1"
 )
 
-WORKFLOW_REGISTRY.register(order_demo_def)
-WORKFLOW_REGISTRY.register(charge_demo_def)
+if ("order_demo", "1") not in WORKFLOW_REGISTRY._workflows:
+    WORKFLOW_REGISTRY.register(order_demo_def)
+if ("charge_demo", "1") not in WORKFLOW_REGISTRY._workflows:
+    WORKFLOW_REGISTRY.register(charge_demo_def)

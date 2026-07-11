@@ -42,4 +42,5 @@ include = ["common*", "api*", "orchestrator*", "worker*"]
 [tool.setuptools]
 py-modules = ["engine"]
 
-
+[tool.pytest.ini_options]
+pythonpath = ["."]

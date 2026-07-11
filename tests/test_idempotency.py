@@ -32,12 +32,13 @@ import engine
 import orchestrator.main as orchestrator
 import worker.main as worker
 from common.models import Event, SideEffect, Task, WorkflowExecution
+from common.workflows import WorkflowContext
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRASH_SCRIPT = os.path.join(REPO_ROOT, "tests", "_crash_subprocess_charge_worker.py")
 
 
-def charge_demo_workflow(ctx: engine.WorkflowContext) -> None:
+def charge_demo_workflow(ctx: WorkflowContext) -> None:
     ctx.activity("ChargeActivity", ctx.input)
 
 

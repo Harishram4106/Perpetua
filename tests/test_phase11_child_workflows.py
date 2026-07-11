@@ -12,6 +12,7 @@ client = TestClient(app, headers=TEST_ADMIN_HEADERS)
 
 def test_child_workflow_happy_path(db_session):
     # Register demo workflows first, they are registered in child_demo.py
+    import workflows.child_demo
     
     # Start parent workflow
     response = client.post("/workflows/start", json={
@@ -85,6 +86,7 @@ def test_child_workflow_happy_path(db_session):
     assert events[-1].payload["result"]["error2"] == "This child is destined to fail"
 
 def test_child_workflow_cancel_cascade(db_session):
+    import workflows.child_demo
     
     # Custom parent that starts looping child
     def cancel_cascade_parent(ctx):
