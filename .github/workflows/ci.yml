@@ -32,6 +32,8 @@ jobs:
       - name: Install dependencies
         run: pip install uv && uv sync --all-extras
       - name: Run tests
+        env:
+          PGUSER: perpetua
         run: uv run pytest
       - name: Lint with Ruff
         run: uv run ruff check .

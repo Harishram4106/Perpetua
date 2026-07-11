@@ -42,6 +42,8 @@ frontend/.vite/
 tests/
 *.md
 DECISIONS.md
+# README.md is required: the Dockerfile COPYs it and pyproject declares it as the package readme
+!README.md
 
 # Local Postgres data
 *.sqlite3

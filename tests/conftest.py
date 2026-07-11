@@ -62,9 +62,10 @@ def db_engine():
     Creates the perpetua_test database, runs alembic migrations,
     yields the engine, and drops the database afterwards.
     """
-    # We will connect to the 'postgres' default db as the OS user to create our test db.
+    # We will connect to the 'postgres' default db to create our test db.
+    # PGUSER lets CI point at the service role; locally the OS user role is used.
     import psycopg
-    os_user = os.environ.get("USER", "postgres")
+    os_user = os.environ.get("PGUSER") or os.environ.get("USER", "postgres")
     conn_info = f"dbname=postgres user={os_user} host=localhost"
     try:
         with psycopg.connect(conn_info, autocommit=True) as conn:
