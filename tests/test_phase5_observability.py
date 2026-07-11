@@ -275,7 +275,6 @@ def test_admin_force_expire_lease_rejected_terminal_execution():
         )
         session.add(task)
         session.commit()
-        ex_id = ex.id
         task_id = task.id
 
     res = client.post(f"/tasks/{task_id}/force-expire-lease")

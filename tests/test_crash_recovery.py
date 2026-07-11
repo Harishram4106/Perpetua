@@ -164,7 +164,6 @@ def test_worker_crash_before_commit_leaves_no_partial_state(db_engine, committed
                 "block. A crash rolls back everything, leaving the task PENDING."
             )
 
-            activity_task_id = activity_task.id
 
         # 4. Resume: a real, non-crashing run_once must complete the activity
         #    exactly once, and the workflow must reach COMPLETED with the exact

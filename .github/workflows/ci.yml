@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: pip install uv && uv sync
+        run: pip install uv && uv sync --all-extras
       - name: Run tests
         run: uv run pytest
       - name: Lint with Ruff

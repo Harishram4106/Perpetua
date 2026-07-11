@@ -12,7 +12,6 @@ client = TestClient(app, headers=TEST_ADMIN_HEADERS)
 
 def test_child_workflow_happy_path(db_session):
     # Register demo workflows first, they are registered in child_demo.py
-    import workflows.child_demo
     
     # Start parent workflow
     response = client.post("/workflows/start", json={
@@ -25,7 +24,7 @@ def test_child_workflow_happy_path(db_session):
     parent_uuid = uuid.UUID(parent_id)
 
     # 1. Advance parent to start child
-    assert engine.advance_once(db_session, parent_uuid) == True
+    assert engine.advance_once(db_session, parent_uuid)
     
     # Parent should be RUNNING and emit ChildWorkflowStarted
     parent_exec = db_session.get(WorkflowExecution, parent_uuid)
@@ -43,13 +42,13 @@ def test_child_workflow_happy_path(db_session):
     
     # 3. Advance parent again - should suspend on AwaitChildWorkflow
     # Since child is running, parent won't emit new events but it processes AwaitChildWorkflow
-    assert engine.advance_once(db_session, parent_uuid) == True
+    assert engine.advance_once(db_session, parent_uuid)
 
     # Now there are no WORKFLOW_TASKs for the parent
-    assert engine.advance_once(db_session, parent_uuid) == False
+    assert not engine.advance_once(db_session, parent_uuid)
 
     # 4. Advance child to start and complete (simple child doesn't use activities)
-    assert engine.advance_once(db_session, child_id) == True # evaluates simple child, issues CompleteWorkflow
+    assert engine.advance_once(db_session, child_id) # evaluates simple child, issues CompleteWorkflow
     
     # Child is complete
     child_exec = db_session.get(WorkflowExecution, child_id)
@@ -60,13 +59,13 @@ def test_child_workflow_happy_path(db_session):
     assert events[-1].event_type == "ChildWorkflowCompleted"
     
     # 5. Advance parent (now child is complete, continues to start second child)
-    assert engine.advance_once(db_session, parent_uuid) == True
+    assert engine.advance_once(db_session, parent_uuid)
     events = db_session.execute(select(Event).where(Event.execution_id == parent_uuid).order_by(Event.seq)).scalars().all()
     assert events[-1].event_type == "ChildWorkflowStarted"
     
     # 6. Second child is created and runs
     child2_id = uuid.UUID(events[-1].payload["child_execution_id"])
-    assert engine.advance_once(db_session, child2_id) == True # evaluates failing child
+    assert engine.advance_once(db_session, child2_id) # evaluates failing child
     
     child2_exec = db_session.get(WorkflowExecution, child2_id)
     assert child2_exec.status == "FAILED"
@@ -75,7 +74,7 @@ def test_child_workflow_happy_path(db_session):
     events = db_session.execute(select(Event).where(Event.execution_id == parent_uuid).order_by(Event.seq)).scalars().all()
     assert events[-1].event_type == "ChildWorkflowFailed"
     
-    assert engine.advance_once(db_session, parent_uuid) == True
+    assert engine.advance_once(db_session, parent_uuid)
     
     parent_exec = db_session.get(WorkflowExecution, parent_uuid)
     assert parent_exec.status == "COMPLETED"
@@ -86,7 +85,6 @@ def test_child_workflow_happy_path(db_session):
     assert events[-1].payload["result"]["error2"] == "This child is destined to fail"
 
 def test_child_workflow_cancel_cascade(db_session):
-    import workflows.child_demo
     
     # Custom parent that starts looping child
     def cancel_cascade_parent(ctx):

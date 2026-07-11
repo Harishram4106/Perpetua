@@ -28,7 +28,6 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import engine
 import orchestrator.main as orchestrator
 import worker.main as worker
 from common.models import Event, SideEffect, Task, WorkflowExecution

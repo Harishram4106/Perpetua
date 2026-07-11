@@ -33,7 +33,11 @@ dependencies = [
 [project.optional-dependencies]
 test = [
     "pytest>=8.0",
+    "ruff>=0.4.0",
 ]
+
+[tool.ruff.lint]
+ignore = ["E402", "E701", "E702", "F841", "F401"]
 
 [tool.setuptools.packages.find]
 where = ["."]

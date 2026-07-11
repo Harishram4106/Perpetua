@@ -21,7 +21,7 @@ def test_user_routes_reject_invalid_token():
 def test_user_access_tenant(start_execution):
     # This uses a db fixture, so we use start_execution fixture
     c = TestClient(app, headers=TEST_USER_HEADERS)
-    exec_id = start_execution("demo", {})
+    start_execution("demo", {})
     
     # 3. List endpoint contract
     res = c.get("/executions")

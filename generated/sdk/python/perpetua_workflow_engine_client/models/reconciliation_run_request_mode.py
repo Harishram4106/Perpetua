@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ReconciliationRunRequestMode(str, Enum):
+class ReconciliationRunRequestMode(StrEnum):
     DIAGNOSE = "diagnose"
     REPAIR = "repair"
 

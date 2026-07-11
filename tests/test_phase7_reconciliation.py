@@ -62,7 +62,7 @@ def test_reconciliation_sweep_dead_worker_lease_orphaned(db_session):
 
 
 def test_reconciliation_sweep_leftover_task_in_terminal_execution(db_session):
-    now = datetime.now(timezone.utc)
+    datetime.now(timezone.utc)
 
     execution = WorkflowExecution(
         id=uuid.uuid4(),

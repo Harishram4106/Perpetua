@@ -103,7 +103,6 @@ def test_h28_2_reclaim_race_stale_runner_vs_replacement(clean_db):
         task = Task(id=uuid.uuid4(), execution_id=exec_id, task_type="WORKFLOW_TASK", status="PENDING")
         session.add(task)
         session.flush()
-        task_id = task.id
         session.commit()
 
     # Worker 1 begins execution. We mock the lease check query to return "worker-2" (reclaimed by someone else)
@@ -191,7 +190,6 @@ def test_h28_4_lost_wakeup_repair_task_vs_stale_running_task(clean_db):
         session.add(Event(id=uuid.uuid4(), execution_id=exec_id, seq=4, event_type="SignalConsumed", payload={"signal_id": str(sig_id), "signal_name": "approval", "payload": "ok"}))
         execution.current_seq = 4
         session.flush()
-        stale_task_id = stale_task.id
         session.commit()
 
     # Run reconciliation: it should detect lost wakeup (because the task is RUNNING but expired)
@@ -206,7 +204,7 @@ def test_h28_4_lost_wakeup_repair_task_vs_stale_running_task(clean_db):
             select(Task).where(Task.execution_id == exec_id, Task.task_type == "WORKFLOW_TASK")
         ).scalars().all()
         assert len(tasks) == 2
-        pending_task = next(t for t in tasks if t.status == "PENDING")
+        next(t for t in tasks if t.status == "PENDING")
 
     # Worker 2 claims the pending repair task and runs it
     with get_session() as session:

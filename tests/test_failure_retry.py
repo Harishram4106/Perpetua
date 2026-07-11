@@ -86,7 +86,7 @@ def test_retryable_atomic_failure_reschedules(db_engine):
 
 
 def test_retry_delay_prevents_immediate_reclaim(db_engine):
-    execution_id = create_execution(db_engine, "AlwaysFail")
+    create_execution(db_engine, "AlwaysFail")
     
     with Session(db_engine) as session:
         run_once()
