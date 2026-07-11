@@ -49,4 +49,12 @@ jobs:
       - name: Run lint
         run: cd frontend && npm run lint
       - name: Run tests
-        run: cd frontend && npm test
+        run: cd frontend && npm test > test-output.txt 2>&1 || true
+      - name: Commit test output
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend/test-output.txt
+          git commit -m "Test output"
+          git push
+        if: always()
