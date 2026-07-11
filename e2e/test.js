@@ -1,8 +1,17 @@
 const puppeteer = require('puppeteer');
 
-const ADMIN_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbl91c2VyIiwicm9sZSI6ImFkbWluIn0.hqvyesYZvF3hvMiuotugIsDQRmtHs4M2R7v90u0egow";
-const TENANT_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZW5hbnRfdXNlciIsInJvbGUiOiJ1c2VyIiwidGVuYW50X2lkIjoidGVuYW50MTIzIn0.Gtc6wXr2DhUNroBYhLIm3sgbZQUN-pebCfR0F6sd10o";
-const BASE_URL = "http://localhost:3000";
+// Tokens must be signed with the API's PERPETUA_JWT_SECRET. Generate with:
+//   python3 -c "import jwt; print(jwt.encode({'sub':'admin_user','role':'admin'}, '<secret>', algorithm='HS256'))"
+//   python3 -c "import jwt; print(jwt.encode({'sub':'tenant_user','role':'user','tenant_id':'tenant123'}, '<secret>', algorithm='HS256'))"
+// The tenant_id must exist in the organizations table.
+const ADMIN_TOKEN = process.env.E2E_ADMIN_TOKEN;
+const TENANT_TOKEN = process.env.E2E_TENANT_TOKEN;
+const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3000";
+
+if (!ADMIN_TOKEN || !TENANT_TOKEN) {
+    console.error("E2E_ADMIN_TOKEN and E2E_TENANT_TOKEN must be set.");
+    process.exit(1);
+}
 
 async function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -221,6 +230,7 @@ async function runAcceptance() {
 
     } catch (err) {
         console.error("\n❌ TEST FAILED:", err.message);
+        process.exitCode = 1;
         try {
             await page.screenshot({ path: 'e2e_failure_screenshot.png', fullPage: true });
             console.log("📸 Screenshot saved to e2e_failure_screenshot.png");

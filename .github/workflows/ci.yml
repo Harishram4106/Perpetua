@@ -52,3 +52,38 @@ jobs:
         run: cd frontend && npm run lint
       - name: Run tests
         run: cd frontend && npm test
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and boot the compose stack
+        run: PERPETUA_JWT_SECRET=ci-smoke-test-secret-0123456789ab docker compose up -d --build db migrate api worker orchestrator
+      - name: Wait for API readiness
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/ready; then exit 0; fi
+            sleep 2
+          done
+          echo "API never became ready"; docker compose logs; exit 1
+      - name: Drive a workflow to COMPLETED through the containers
+        run: |
+          pip install pyjwt --quiet
+          TOKEN=$(python3 -c "import jwt; print(jwt.encode({'sub':'ci','role':'admin','tenant_id':None},'ci-smoke-test-secret-0123456789ab',algorithm='HS256'))")
+          EX=$(curl -fsS -X POST http://localhost:8000/workflows/start \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d '{"workflow_type":"order_demo","input":{}}' | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
+          echo "started $EX"
+          for i in $(seq 1 30); do
+            STATUS=$(curl -fsS http://localhost:8000/executions/$EX -H "Authorization: Bearer $TOKEN" | python3 -c "import sys,json;print(json.load(sys.stdin)['status'])")
+            echo "status: $STATUS"
+            if [ "$STATUS" = "COMPLETED" ]; then exit 0; fi
+            if [ "$STATUS" = "FAILED" ]; then docker compose logs worker orchestrator; exit 1; fi
+            sleep 2
+          done
+          echo "workflow never completed"; docker compose logs; exit 1
+      - name: Build frontend image
+        run: docker build frontend
+      - name: Teardown
+        if: always()
+        run: docker compose down -v

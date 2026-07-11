@@ -3,7 +3,7 @@
   <p><b>Workflow Engine and Orchestration Platform for Durable Execution</b></p>
   
   <p>
-    <a href="https://github.com/Harishram4106/Perpertua/actions"><img src="https://github.com/Harishram4106/Perpertua/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
+    <a href="https://github.com/Harishram4106/Perpetua/actions"><img src="https://github.com/Harishram4106/Perpetua/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License"></a>
   </p>
 </div>
@@ -65,18 +65,19 @@ Modern applications require orchestrating complex distributed tasks—payments, 
 ### Docker (Recommended)
 You can launch the entire stack (Postgres, API, Worker, and Frontend) with a single command:
 ```bash
-git clone https://github.com/Harishram4106/Perpertua.git
-cd Perpertua
+git clone https://github.com/Harishram4106/Perpetua.git
+cd Perpetua
 cp .env.example .env
 docker-compose up -d
 ```
 The dashboard will be available at `http://localhost:3000`.
 
 ### Kubernetes
-For production deployments, apply the provided Kubernetes manifests:
+Base manifests are provided as a starting point (deployments, services, HPA, PDB, network policy):
 ```bash
-kubectl apply -f k8s/
+kubectl apply -f k8s/base/
 ```
+Review `k8s/base/secret.yaml` and `configmap.yaml` for your environment first; the `k8s/overlays/` directories are empty placeholders for environment-specific kustomizations.
 
 For more details, check out the [Deployment Guide](docs/Deployment.md).
 
@@ -105,7 +106,7 @@ For in-depth developer workflows, see our [Local Development Guide](docs/Local_D
 ---
 
 ## 📊 Observability
-Perpetua provides out-of-the-box telemetry. Set `PROMETHEUS_ENABLED=true` to expose a `/metrics` endpoint. 
+Perpetua provides out-of-the-box telemetry: Prometheus metrics are always exposed at `/metrics`, and OpenTelemetry traces are exported when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (or to the console with `PERPETUA_OTEL_CONSOLE=1`).
 Learn more in the [Observability Guide](docs/Observability.md).
 
 ---

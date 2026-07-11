@@ -326,18 +326,20 @@ def start_workflow(
         raise HTTPException(status_code=400, detail="X-Tenant-ID header is required for non-admin users")
         
     from common.models import OrganizationQuota
-    with get_session() as session:
-        quota = session.query(OrganizationQuota).filter_by(organization_id=principal.tenant_id).first()
-        if not quota:
-            from datetime import datetime, timezone, timedelta
-            quota = OrganizationQuota(
-                organization_id=principal.tenant_id,
-                executions_count=0,
-                executions_limit=100, # Free tier
-                reset_at=datetime.now(timezone.utc) + timedelta(days=30)
-            )
-            session.add(quota)
-            session.commit()
+    # Quotas are per-tenant; tenantless admin operations are not quota-tracked.
+    if principal.tenant_id is not None:
+        with get_session() as session:
+            quota = session.query(OrganizationQuota).filter_by(organization_id=principal.tenant_id).first()
+            if not quota:
+                from datetime import datetime, timezone, timedelta
+                quota = OrganizationQuota(
+                    organization_id=principal.tenant_id,
+                    executions_count=0,
+                    executions_limit=100, # Free tier
+                    reset_at=datetime.now(timezone.utc) + timedelta(days=30)
+                )
+                session.add(quota)
+                session.commit()
 
     try:
         if body.workflow_version is None:

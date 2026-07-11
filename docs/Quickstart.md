@@ -4,7 +4,7 @@ Welcome to Perpetua, the durable workflow orchestration engine.
 
 ## Prerequisites
 - Python 3.11+
-- Node.js 18+ (for frontend)
+- Node.js 20.9+ (for frontend; required by Next.js 16)
 - PostgreSQL
 - `uv` package manager
 
@@ -12,8 +12,8 @@ Welcome to Perpetua, the durable workflow orchestration engine.
 
 ```bash
 # Clone the repository
-git clone https://github.com/perpetua/perpetua.git
-cd perpetua
+git clone https://github.com/Harishram4106/Perpetua.git
+cd Perpetua
 
 # Create a virtual environment and install dependencies
 uv venv
@@ -48,4 +48,16 @@ You need to run four separate processes for a full deployment:
 - **OpenAPI Docs**: `http://localhost:8000/docs`
 - **Prometheus Metrics**: `http://localhost:8000/metrics`
 
-You can log in to the frontend using the default admin or tenant credentials provided by your deployment script.
+## Logging In
+
+The console authenticates with a JWT signed with your `PERPETUA_JWT_SECRET`. Generate one and paste it into the login form:
+
+```bash
+# Admin token
+python3 -c "import jwt; print(jwt.encode({'sub':'admin','role':'admin'}, '<your PERPETUA_JWT_SECRET>', algorithm='HS256'))"
+
+# Tenant token (the tenant_id must exist in the organizations table)
+python3 -c "import jwt; print(jwt.encode({'sub':'user','role':'user','tenant_id':'<org-id>'}, '<your PERPETUA_JWT_SECRET>', algorithm='HS256'))"
+```
+
+Alternatively, register a user via `POST /auth/register` and use the returned token.
