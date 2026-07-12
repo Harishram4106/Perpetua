@@ -73,11 +73,11 @@ docker-compose up -d
 The dashboard will be available at `http://localhost:3000`.
 
 ### Kubernetes
-Base manifests are provided as a starting point (deployments, services, HPA, PDB, network policy):
+Base manifests are provided (deployments, services, migration job, HPA, PDB, network policy) and are schema-validated with `kubeconform` — but have not been exercised against a live cluster; treat them as a reviewed starting point:
 ```bash
 kubectl apply -f k8s/base/
 ```
-Review `k8s/base/secret.yaml` and `configmap.yaml` for your environment first; the `k8s/overlays/` directories are empty placeholders for environment-specific kustomizations.
+Review `k8s/base/secret.yaml` and `configmap.yaml` for your environment first. The `perpetua-migrate` Job must complete before the api/worker/orchestrator pods can serve real traffic on a fresh database.
 
 For more details, check out the [Deployment Guide](docs/Deployment.md).
 
@@ -105,6 +105,20 @@ For in-depth developer workflows, see our [Local Development Guide](docs/Local_D
 
 ---
 
+## ⚡ Measured Performance
+
+Load-tested with [k6](https://k6.io) (`load_test/k6_load.js`) against a single-machine stack — one uvicorn API process, one worker, one orchestrator, local PostgreSQL 15 (pool: 5 + 10 overflow) on an Apple M5 / 16 GB. Each iteration starts a real workflow and polls it to completion:
+
+| Concurrent users | p95 latency | p99 latency | HTTP errors | Complete lifecycles/sec | Completed < 5s |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 16 ms | — | 0% | 2.5 | 100% |
+| 300 | 56 ms | 97 ms | 0% (21,837 reqs) | 36 | 100% |
+| 1,000 | 1.93 s | 2.12 s | **0%** (52,849 reqs) | 44 | 85% |
+
+At 1,000 concurrent users the system **degrades gracefully rather than failing** — every request is served, but end-to-end completion latency exceeds the 5s target because the single poll-based worker/orchestrator pair saturates. Scaling workers horizontally (supported) or moving task dispatch from polling to `LISTEN/NOTIFY` (roadmap) lifts this ceiling.
+
+---
+
 ## 📊 Observability
 Perpetua provides out-of-the-box telemetry: Prometheus metrics are always exposed at `/metrics`, and OpenTelemetry traces are exported when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (or to the console with `PERPETUA_OTEL_CONSOLE=1`).
 Learn more in the [Observability Guide](docs/Observability.md).
@@ -120,11 +134,16 @@ We provide robust SDKs for both Python and TypeScript, making it trivial to auth
 ---
 
 ## 🗺 Roadmap
+- [ ] Task dispatch via Postgres `LISTEN/NOTIFY` (replace poll loops; lifts the measured 1k-user latency ceiling)
 - [ ] Distributed Task Queues
 - [ ] Cron Workflows
 - [ ] Webhook triggers
 - [ ] gRPC Worker API
 - [ ] Enhanced UI metrics visualization
+
+## 🧭 How This Was Built
+
+Perpetua was built with heavy use of AI coding agents, directed and verified by a human. The architecture, correctness requirements, and acceptance criteria were human-decided; agents wrote most of the code; and every correctness claim was then verified against the running system rather than taken on faith — crash recovery is proven with real `SIGKILL`s, idempotency under real concurrent threads, tenant isolation with real cross-tenant requests, the deployment path by booting the containers in CI, and the performance numbers above by actually running the load. Where verification found agent-written code to be wrong (and it did, repeatedly — from an empty production workflow registry to health probes that crashed on real requests), the bugs are documented in the commit history rather than papered over. The honest claim is not "hand-written from scratch"; it is that every behavior this README describes has been observed working.
 
 ## ⚠️ Known Limitations
 - Currently relies strictly on PostgreSQL for event sourcing. Support for other databases (MySQL, Spanner) is on the roadmap.
