@@ -14,6 +14,8 @@ already-committed side effects unblock forward progress without waiting
 an extra poll cycle.  sweep_expired_tasks (4) runs last because it
 re-enqueues work that other steps will then pick up.
 """
+import signal
+import threading
 import time
 import uuid
 
@@ -417,13 +419,27 @@ def run_once() -> bool:
 def main() -> None:
     # Expose this process's Prometheus registry (timer/workflow counters live here).
     from prometheus_client import start_http_server
-    start_http_server(int(os.environ.get("PERPETUA_ORCHESTRATOR_METRICS_PORT", "9102")))
+    try:
+        start_http_server(int(os.environ.get("PERPETUA_ORCHESTRATOR_METRICS_PORT", "9102")))
+    except OSError as e:
+        # A metrics-port conflict must never take the process down.
+        log.warning("Metrics server failed to bind (%s) — continuing without metrics endpoint", e)
     listener = TaskListener()
+
+    # Graceful drain: SIGTERM finishes the current pass and exits cleanly.
+    shutdown = threading.Event()
+
+    def _handle_sigterm(signum, frame):
+        log.info("Orchestrator %s received SIGTERM — finishing current pass then exiting", ORCHESTRATOR_ID)
+        shutdown.set()
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+
     log.info(
         "Orchestrator %s started — LISTEN/NOTIFY dispatch with %.1fs poll fallback",
         ORCHESTRATOR_ID, POLL_INTERVAL,
     )
-    while True:
+    while not shutdown.is_set():
         try:
             # Priority order within each poll cycle:
             # 1. Lifecycle sweeps (timeout / cancel) — always first

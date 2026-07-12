@@ -6,6 +6,7 @@ common/scheduler.py.  This file owns only: claim commit, out-of-band
 execution dispatch, heartbeat management, and the poll loop.
 """
 import os
+import signal
 import time
 import uuid
 import threading
@@ -196,7 +197,11 @@ def run_once() -> bool:
 def main() -> None:
     # Expose this process's Prometheus registry (activity counters live here).
     from prometheus_client import start_http_server
-    start_http_server(int(os.environ.get("PERPETUA_WORKER_METRICS_PORT", "9101")))
+    try:
+        start_http_server(int(os.environ.get("PERPETUA_WORKER_METRICS_PORT", "9101")))
+    except OSError as e:
+        # A metrics-port conflict must never take the process down.
+        log.warning("Metrics server failed to bind (%s) — continuing without metrics endpoint", e)
     register_worker()
     stop_event = threading.Event()
     global_hb_thread = threading.Thread(
@@ -205,12 +210,23 @@ def main() -> None:
     global_hb_thread.start()
 
     listener = TaskListener()
+
+    # Graceful drain: SIGTERM (k8s rollout, docker stop) finishes the current
+    # task and exits cleanly instead of abandoning a lease to expire.
+    shutdown = threading.Event()
+
+    def _handle_sigterm(signum, frame):
+        log.info("Worker %s received SIGTERM — draining current task then exiting", WORKER_ID)
+        shutdown.set()
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+
     log.info(
         "Worker %s started — LISTEN/NOTIFY dispatch with %.1fs poll fallback, max_leased_slots=%d",
         WORKER_ID, POLL_INTERVAL, MAX_LEASED_SLOTS,
     )
     try:
-        while True:
+        while not shutdown.is_set():
             try:
                 processed_activity = run_once()
                 processed_side_effect = run_side_effect_once(WORKER_ID)
@@ -221,6 +237,7 @@ def main() -> None:
             except Exception:
                 log.exception("Worker error — will retry")
                 time.sleep(POLL_INTERVAL)
+        log.info("Worker %s drained — exiting cleanly", WORKER_ID)
     finally:
         stop_event.set()
         global_hb_thread.join(timeout=2.0)

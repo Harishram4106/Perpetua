@@ -17,6 +17,7 @@ export const options = {
 const API_BASE_URL = __ENV.API_URL || 'http://localhost:8000';
 // Generate with: python3 -c "import jwt; print(jwt.encode({'sub':'k6','role':'admin','tenant_id':None}, '<PERPETUA_JWT_SECRET>', algorithm='HS256'))"
 const JWT_TOKEN = __ENV.JWT_TOKEN;
+const WORKFLOW_TYPE = __ENV.WORKFLOW_TYPE || 'order_demo';
 
 export default function () {
   const params = {
@@ -27,7 +28,7 @@ export default function () {
   };
 
   const payload = JSON.stringify({
-    workflow_type: 'order_demo',
+    workflow_type: WORKFLOW_TYPE,
     input: { source: 'k6-load-test' },
   });
 

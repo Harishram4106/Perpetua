@@ -89,3 +89,17 @@ Workflows can become stuck due to external factors (e.g., worker crashes, missin
 - **Check**: Look at the number of active workers vs active tasks.
 - **Action**: Optimize `MAX_LEASED_SLOTS` in the worker configuration.
 
+
+## Event-log retention
+
+The event log grows without bound by design (it is the source of truth).
+Terminal executions are never replayed; prune them past your audit window:
+
+```bash
+DATABASE_URL=... python scripts/prune_terminal_executions.py --days 30 --dry-run
+DATABASE_URL=... python scripts/prune_terminal_executions.py --days 30
+```
+
+Batched deletes (500/txn) — safe to run while the system serves traffic.
+Admin audit rows are preserved (their execution reference is nulled).
+Verified live: 46,825 executions / 234,134 events pruned with the stack running.

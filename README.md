@@ -36,7 +36,7 @@ Modern applications require orchestrating complex distributed tasks—payments, 
 
 ## 🏗 Architecture & Tech Stack
 
-![Architecture Diagram](docs/images/architecture.png)
+![Architecture Diagram](docs/images/architecture.svg)
 
 - **API Layer**: FastAPI (Python)
 - **Database**: PostgreSQL (SQLAlchemy + Alembic)
@@ -56,7 +56,7 @@ Modern applications require orchestrating complex distributed tasks—payments, 
 | :---: | :---: |
 | ![Workflow List](docs/images/workflow_list.png) | ![Admin Console](docs/images/admin_console.png) |
 
-*Additional screenshots available for Billing, Metrics, and Observability in the `docs/images/` directory.*
+*Screenshots are regenerated from the live console with `e2e/screenshots.js`.*
 
 ---
 
@@ -117,7 +117,9 @@ Load-tested with [k6](https://k6.io) (`load_test/k6_load.js`) against a single-m
 | 300 | 330 ms | 0% (20,684 reqs) | 44 | 100% |
 | 1,000 | 2.1 s | **0%** (48,654 reqs) | 47 | 82% |
 
-At 1,000 concurrent users the system **degrades gracefully rather than failing** — every request is served, but end-to-end completion latency exceeds the 5s target because a single worker process saturates (measured before and after the LISTEN/NOTIFY change: identical ceiling, confirming it is compute/DB-bound, not dispatch-bound). Workers scale horizontally when that ceiling matters.
+At 1,000 concurrent users the system **degrades gracefully rather than failing** — every request is served, but end-to-end completion latency exceeds the 5s target because the machine saturates (measured before and after the LISTEN/NOTIFY change: identical ceiling, confirming it is compute/DB-bound, not dispatch-bound).
+
+**Scaling was measured, not assumed.** Adding workers on the *same* machine makes the 1,000-user ceiling *worse* (45 → 31 lifecycles/sec with 4 workers), because the host is already CPU-saturated — extra local processes only add scheduler and connection-pool contention. Two real findings came out of this: (1) lifting the ceiling requires scaling out across machines, which the lease-based architecture supports but a laptop cannot demonstrate; and (2) the phase-1 demo activity (`EchoActivity`) updates a single global counter row, a deliberate proof artifact that serializes concurrent workers — load tests use the contention-free `charge_demo` for scaling comparisons. Recovery throughput is also measured: after an orchestrator outage, a backlog of **9,839 stranded workflows drained to COMPLETED in 6 minutes** (~27/sec) with no losses.
 
 ---
 

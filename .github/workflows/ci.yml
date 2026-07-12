@@ -89,3 +89,84 @@ jobs:
       - name: Teardown
         if: always()
         run: docker compose down -v
+
+  chaos:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: perpetua
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: perpetua
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+psycopg://perpetua@localhost/perpetua
+      PERPETUA_JWT_SECRET: ci-chaos-secret-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install uv && uv sync --all-extras
+      - name: Migrate
+        run: uv run alembic upgrade head
+      - name: Run chaos test (SIGKILL worker+orchestrator mid-flight)
+        run: uv run python scripts/chaos_test.py
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot the full compose stack (incl. frontend)
+        run: PERPETUA_JWT_SECRET=ci-e2e-secret-0123456789abcdef docker compose up -d --build
+      - name: Wait for API and frontend
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS http://localhost:8000/ready > /dev/null && curl -fsS http://localhost:3000 > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo "stack never became ready"; docker compose logs; exit 1
+      - name: Seed the e2e tenant organization
+        run: docker compose exec -T db psql -U perpetua -d perpetua -c "INSERT INTO organizations (id, name) VALUES ('tenant123', 'E2E Tenant') ON CONFLICT DO NOTHING"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run puppeteer acceptance suite
+        run: |
+          pip install pyjwt --quiet
+          export E2E_ADMIN_TOKEN=$(python3 -c "import jwt; print(jwt.encode({'sub':'admin_user','role':'admin'}, 'ci-e2e-secret-0123456789abcdef', algorithm='HS256'))")
+          export E2E_TENANT_TOKEN=$(python3 -c "import jwt; print(jwt.encode({'sub':'tenant_user','role':'user','tenant_id':'tenant123'}, 'ci-e2e-secret-0123456789abcdef', algorithm='HS256'))")
+          cd e2e && npm ci && node test.js
+      - name: Teardown
+        if: always()
+        run: docker compose down -v
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit Python dependencies
+        run: |
+          pip install uv
+          uv export --no-emit-project --format requirements-txt -o /tmp/reqs.txt
+          uvx pip-audit -r /tmp/reqs.txt --disable-pip
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit frontend dependencies (high severity and above)
+        run: cd frontend && npm audit --audit-level=high
