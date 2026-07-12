@@ -19,7 +19,12 @@ async function delay(ms) {
 
 async function runAcceptance() {
     console.log("Starting E2E Acceptance...");
-    const browser = await puppeteer.launch({ headless: "new" });
+    const browser = await puppeteer.launch({
+        headless: "new",
+        // CI runners (Ubuntu 24.04) restrict unprivileged user namespaces via
+        // AppArmor, so Chrome's sandbox can't start there. Opt out in CI only.
+        args: process.env.E2E_NO_SANDBOX ? ["--no-sandbox", "--disable-setuid-sandbox"] : [],
+    });
     const page = await browser.newPage();
 
     let tenantExecutionId = null;
