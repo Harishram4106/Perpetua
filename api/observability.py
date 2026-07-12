@@ -57,6 +57,7 @@ STRIPE_WEBHOOK_FAILURES = Counter("perpetua_stripe_webhook_failures_total", "Str
 # Database
 DB_QUERY_LATENCY = Histogram("perpetua_db_query_latency_seconds", "Database query latency")
 DB_CONN_POOL_UTILIZATION = Gauge("perpetua_db_conn_pool_utilization", "DB Connection Pool utilization")
+DB_CONNECTION_ERRORS = Counter("perpetua_db_connection_errors_total", "Health/readiness probe failures caused by DB errors")
 DB_TX_DURATION = Histogram("perpetua_db_tx_duration_seconds", "Database transaction duration")
 
 

@@ -298,6 +298,8 @@ def advance_once(session: Session, execution_id: uuid.UUID, claimant_id: str | N
             event_type="WorkflowCompleted",
             payload={"result": command.result},
         ))
+        from api.observability import WORKFLOW_COMPLETIONS
+        WORKFLOW_COMPLETIONS.labels(workflow_type=execution.workflow_type).inc()
         execution.current_seq = next_seq
         execution.status = "COMPLETED"
         _wake_up_parent(session, execution, "ChildWorkflowCompleted", {"child_execution_id": str(execution_id), "result": command.result})
@@ -309,6 +311,8 @@ def advance_once(session: Session, execution_id: uuid.UUID, claimant_id: str | N
             event_type="WorkflowFailed",
             payload={"reason": command.reason},
         ))
+        from api.observability import WORKFLOW_FAILURES
+        WORKFLOW_FAILURES.labels(workflow_type=execution.workflow_type).inc()
         execution.current_seq = next_seq
         execution.status = "FAILED"
         _wake_up_parent(session, execution, "ChildWorkflowFailed", {"child_execution_id": str(execution_id), "error": command.reason})
@@ -350,6 +354,8 @@ def advance_once(session: Session, execution_id: uuid.UUID, claimant_id: str | N
             event_type="SignalConsumed",
             payload={"signal_id": command.signal_id, "signal_name": command.signal_name, "payload": command.payload},
         ))
+        from api.observability import SIGNALS_CONSUMED
+        SIGNALS_CONSUMED.labels(signal_name=command.signal_name).inc()
         execution.current_seq = next_seq
         enqueue_workflow_task_if_needed(session, execution_id)
     elif isinstance(command, StartChildWorkflow):

@@ -15,6 +15,7 @@ from sqlalchemy import select, func
 
 from common.db import get_session, engine as db_engine
 from common.models import Event, Task, WorkflowExecution, WorkerRegistry
+from common.notify import TaskListener
 from common.scheduler import (
     DEFAULT_MAX_LEASED_SLOTS,
     next_worker_task,
@@ -193,6 +194,9 @@ def run_once() -> bool:
 
 
 def main() -> None:
+    # Expose this process's Prometheus registry (activity counters live here).
+    from prometheus_client import start_http_server
+    start_http_server(int(os.environ.get("PERPETUA_WORKER_METRICS_PORT", "9101")))
     register_worker()
     stop_event = threading.Event()
     global_hb_thread = threading.Thread(
@@ -200,8 +204,9 @@ def main() -> None:
     )
     global_hb_thread.start()
 
+    listener = TaskListener()
     log.info(
-        "Worker %s started — polling every %.1fs, max_leased_slots=%d",
+        "Worker %s started — LISTEN/NOTIFY dispatch with %.1fs poll fallback, max_leased_slots=%d",
         WORKER_ID, POLL_INTERVAL, MAX_LEASED_SLOTS,
     )
     try:
@@ -210,13 +215,16 @@ def main() -> None:
                 processed_activity = run_once()
                 processed_side_effect = run_side_effect_once(WORKER_ID)
                 if not processed_activity and not processed_side_effect:
-                    time.sleep(POLL_INTERVAL)
+                    # Wake immediately on task insert; time out at the poll
+                    # interval so lease-expiry work still happens on schedule.
+                    listener.wait(POLL_INTERVAL)
             except Exception:
                 log.exception("Worker error — will retry")
                 time.sleep(POLL_INTERVAL)
     finally:
         stop_event.set()
         global_hb_thread.join(timeout=2.0)
+        listener.close()
 
 
 if __name__ == "__main__":

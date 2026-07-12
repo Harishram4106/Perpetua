@@ -37,11 +37,11 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(perpetua_activities_completed_total[5m])",
+          "expr": "rate(perpetua_activity_completions_total[5m])",
           "legendFormat": "Completed"
         },
         {
-          "expr": "rate(perpetua_activities_failed_total[5m])",
+          "expr": "rate(perpetua_activity_failures_total[5m])",
           "legendFormat": "Failed"
         }
       ]
@@ -51,7 +51,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(perpetua_signals_processed_total[5m])",
+          "expr": "rate(perpetua_signals_consumed_total[5m])",
           "legendFormat": "Signals Processed"
         }
       ]

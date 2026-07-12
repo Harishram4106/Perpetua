@@ -355,6 +355,9 @@ def start_workflow(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=f"Invalid input: {e}")
 
+    from api.observability import WORKFLOW_STARTS
+    WORKFLOW_STARTS.labels(workflow_type=body.workflow_type).inc()
+
     from datetime import timedelta
     from sqlalchemy.exc import IntegrityError
 
@@ -565,6 +568,8 @@ def send_signal(
             },
         )
         session.add(event)
+        from api.observability import SIGNALS_RECEIVED
+        SIGNALS_RECEIVED.labels(signal_name=body.signal_name).inc()
         execution.current_seq = next_seq
 
         from engine import enqueue_workflow_task_if_needed

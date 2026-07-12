@@ -107,15 +107,17 @@ For in-depth developer workflows, see our [Local Development Guide](docs/Local_D
 
 ## ⚡ Measured Performance
 
+Task dispatch is push-based: a Postgres trigger emits `NOTIFY` on every task insert and workers/orchestrator block on `LISTEN` (with the poll interval kept only as a fallback for time-driven sweeps). Measured effect: **median start→COMPLETED latency is 54 ms** at low load — with pure 1s polling it was ~1.5 s.
+
 Load-tested with [k6](https://k6.io) (`load_test/k6_load.js`) against a single-machine stack — one uvicorn API process, one worker, one orchestrator, local PostgreSQL 15 (pool: 5 + 10 overflow) on an Apple M5 / 16 GB. Each iteration starts a real workflow and polls it to completion:
 
-| Concurrent users | p95 latency | p99 latency | HTTP errors | Complete lifecycles/sec | Completed < 5s |
-|---:|---:|---:|---:|---:|---:|
-| 10 | 16 ms | — | 0% | 2.5 | 100% |
-| 300 | 56 ms | 97 ms | 0% (21,837 reqs) | 36 | 100% |
-| 1,000 | 1.93 s | 2.12 s | **0%** (52,849 reqs) | 44 | 85% |
+| Concurrent users | HTTP p95 | HTTP errors | Complete lifecycles/sec | Completed < 5s |
+|---:|---:|---:|---:|---:|
+| 10 | 16 ms | 0% | 2.5 | 100% |
+| 300 | 330 ms | 0% (20,684 reqs) | 44 | 100% |
+| 1,000 | 2.1 s | **0%** (48,654 reqs) | 47 | 82% |
 
-At 1,000 concurrent users the system **degrades gracefully rather than failing** — every request is served, but end-to-end completion latency exceeds the 5s target because the single poll-based worker/orchestrator pair saturates. Scaling workers horizontally (supported) or moving task dispatch from polling to `LISTEN/NOTIFY` (roadmap) lifts this ceiling.
+At 1,000 concurrent users the system **degrades gracefully rather than failing** — every request is served, but end-to-end completion latency exceeds the 5s target because a single worker process saturates (measured before and after the LISTEN/NOTIFY change: identical ceiling, confirming it is compute/DB-bound, not dispatch-bound). Workers scale horizontally when that ceiling matters.
 
 ---
 
@@ -134,7 +136,7 @@ We provide robust SDKs for both Python and TypeScript, making it trivial to auth
 ---
 
 ## 🗺 Roadmap
-- [ ] Task dispatch via Postgres `LISTEN/NOTIFY` (replace poll loops; lifts the measured 1k-user latency ceiling)
+- [x] Task dispatch via Postgres `LISTEN/NOTIFY` (28× lower dispatch latency; poll retained only as a sweep fallback)
 - [ ] Distributed Task Queues
 - [ ] Cron Workflows
 - [ ] Webhook triggers

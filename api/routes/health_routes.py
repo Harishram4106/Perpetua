@@ -46,6 +46,8 @@ def health(db: Session = Depends(get_db_dependency)):
         db.execute(text("SELECT 1"))
         return {"status": "healthy", "database": "connected"}
     except Exception as e:
+        from api.observability import DB_CONNECTION_ERRORS
+        DB_CONNECTION_ERRORS.inc()
         return JSONResponse(status_code=503, content={"status": "unhealthy", "database": "disconnected", "error": str(e)})
 
 @router.get(
@@ -60,4 +62,6 @@ def readiness(db: Session = Depends(get_db_dependency)):
         migration_version = res[0] if res else "unknown"
         return {"status": "ready", "migration_version": migration_version}
     except Exception:
+        from api.observability import DB_CONNECTION_ERRORS
+        DB_CONNECTION_ERRORS.inc()
         return JSONResponse(status_code=503, content={"status": "not_ready", "error": "Database not ready or unmigrated"})

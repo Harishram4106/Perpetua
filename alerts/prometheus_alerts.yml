@@ -20,7 +20,7 @@ groups:
           description: "The engine is failing to connect to PostgreSQL."
 
       - alert: HighActivityFailureRate
-        expr: sum(rate(perpetua_activities_failed_total[5m])) / sum(rate(perpetua_activities_completed_total[5m]) + rate(perpetua_activities_failed_total[5m])) > 0.1
+        expr: sum(rate(perpetua_activity_failures_total[5m])) / sum(rate(perpetua_activity_completions_total[5m]) + rate(perpetua_activity_failures_total[5m])) > 0.1
         for: 5m
         labels:
           severity: warning

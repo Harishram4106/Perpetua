@@ -84,3 +84,4 @@ ehthumbs_vista.db
 *.cert
 *.crt
 .claude/settings.local.json
+backups/

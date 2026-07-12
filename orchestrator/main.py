@@ -23,6 +23,7 @@ import engine
 import workflows  # noqa: F401 — populates WORKFLOW_REGISTRY with the deployed workflow definitions
 from common.db import get_session, engine as db_engine
 from common.models import Event, WorkflowExecution, Task, Timer
+from common.notify import TaskListener
 from common.scheduler import next_orchestrator_task
 
 from api.observability import setup_logging, setup_telemetry
@@ -340,6 +341,8 @@ def sweep_timers() -> bool:
                 event_type="TimerFired",
                 payload={"timer_id": str(timer.id)},
             ))
+            from api.observability import TIMERS_FIRED
+            TIMERS_FIRED.inc()
 
             execution.current_seq = next_seq
             engine.enqueue_workflow_task_if_needed(session, timer.execution_id)
@@ -412,7 +415,14 @@ def run_once() -> bool:
 # ── Main loop ─────────────────────────────────────────────────────────────────
 
 def main() -> None:
-    log.info("Orchestrator %s started — polling every %.1fs", ORCHESTRATOR_ID, POLL_INTERVAL)
+    # Expose this process's Prometheus registry (timer/workflow counters live here).
+    from prometheus_client import start_http_server
+    start_http_server(int(os.environ.get("PERPETUA_ORCHESTRATOR_METRICS_PORT", "9102")))
+    listener = TaskListener()
+    log.info(
+        "Orchestrator %s started — LISTEN/NOTIFY dispatch with %.1fs poll fallback",
+        ORCHESTRATOR_ID, POLL_INTERVAL,
+    )
     while True:
         try:
             # Priority order within each poll cycle:
@@ -428,7 +438,9 @@ def main() -> None:
             did_work |= sweep_expired_tasks()
 
             if not did_work:
-                time.sleep(POLL_INTERVAL)
+                # Wake immediately on task insert; time out at the poll
+                # interval so timer/cancel/lease sweeps still run on schedule.
+                listener.wait(POLL_INTERVAL)
         except Exception:
             log.exception("Orchestrator error — will retry")
             time.sleep(POLL_INTERVAL)

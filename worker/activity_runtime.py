@@ -96,6 +96,8 @@ def handle_activity_failure(session, task: Task, execution: WorkflowExecution, d
     seq_failed = last_seq + 1
     
     event_type = "ActivityFailed" if is_terminal else "ActivityTaskFailed"
+    from api.observability import ACTIVITY_FAILURES
+    ACTIVITY_FAILURES.labels(activity_type=defn.name).inc()
     session.add(Event(
         id=uuid.uuid4(), execution_id=execution.id, seq=seq_failed,
         event_type=event_type, 
@@ -283,6 +285,8 @@ def execute_inline_transactional(
         id=uuid.uuid4(), execution_id=execution.id, seq=seq_completed,
         event_type="ActivityCompleted", payload={"activity": defn.name, "result": result, "related_seq": task.related_seq},
     ))
+    from api.observability import ACTIVITY_COMPLETIONS
+    ACTIVITY_COMPLETIONS.labels(activity_type=defn.name).inc()
     
     execution.current_seq = seq_completed
     from engine import enqueue_workflow_task_if_needed
@@ -382,6 +386,8 @@ def execute_leased_external(
             id=uuid.uuid4(), execution_id=execution.id, seq=seq_completed,
             event_type="ActivityCompleted", payload={"activity": defn.name, "result": result, "related_seq": related_seq},
         ))
+        from api.observability import ACTIVITY_COMPLETIONS
+        ACTIVITY_COMPLETIONS.labels(activity_type=defn.name).inc()
         
         execution.current_seq = seq_completed
         from engine import enqueue_workflow_task_if_needed
@@ -529,6 +535,8 @@ def execute_resumable_phase2(
                 event_type="ActivityCompleted",
                 payload={"activity": defn.name, "result": side_effect.result, "related_seq": related_seq},
             ))
+            from api.observability import ACTIVITY_COMPLETIONS
+            ACTIVITY_COMPLETIONS.labels(activity_type=defn.name).inc()
             execution.current_seq = seq_completed
             from engine import enqueue_workflow_task_if_needed
             enqueue_workflow_task_if_needed(session, execution.id)
