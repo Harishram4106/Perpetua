@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from api.main import app
+from perpetua.api.main import app
 from tests.conftest import TEST_ADMIN_HEADERS
 
 def test_list_vs_detail_contract(start_execution, db_session):

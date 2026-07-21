@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from api.main import app
+from perpetua.api.main import app
 from tests.conftest import TEST_ADMIN_HEADERS, TEST_USER_HEADERS
 from unittest.mock import patch
 
@@ -16,7 +16,7 @@ def test_admin_reconciliation_audit(db_session):
 
 def test_admin_force_expire_lease_audit(start_execution, db_session):
     exec_id = start_execution("demo", {})
-    from common.models import Task, WorkerRegistry
+    from perpetua.common.models import Task, WorkerRegistry
     import uuid
     import datetime
     
@@ -36,7 +36,7 @@ def test_admin_force_expire_lease_audit(start_execution, db_session):
     
     c = TestClient(app, headers=TEST_ADMIN_HEADERS)
     # mock _run_diagnosis to bypass the complex state evaluation and just return WAITING_ON_LEASE
-    with patch("api.main._run_diagnosis", return_value=__import__("unittest.mock").mock.MagicMock(health="WAITING_ON_LEASE")):
+    with patch("perpetua.api.main._run_diagnosis", return_value=__import__("unittest.mock").mock.MagicMock(health="WAITING_ON_LEASE")):
         res = c.post(f"/tasks/{task.id}/force-expire-lease?override=true")
     assert res.status_code == 200, res.text
     

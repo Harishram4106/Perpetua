@@ -12,10 +12,10 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
-from common.db import get_session
-from common.models import WorkflowExecution, Timer
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
-from orchestrator.main import run_once, sweep_timers
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Timer
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
+from perpetua.orchestrator.main import run_once, sweep_timers
 
 
 def _wall_clock_sleep_workflow(ctx):
@@ -37,7 +37,7 @@ def test_wall_clock_timer_fires_without_fast_forward(db_session):
     fire_at = datetime.now(timezone.utc) + timedelta(seconds=2)
 
     from fastapi.testclient import TestClient
-    from api.main import app
+    from perpetua.api.main import app
     from tests.conftest import TEST_ADMIN_HEADERS
 
     client = TestClient(app, headers=TEST_ADMIN_HEADERS)

@@ -4,15 +4,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi.testclient import TestClient
 
-from api.main import app
-from common.models import (
+from perpetua.api.main import app
+from perpetua.common.models import (
     WorkflowExecution, Event, Task, ReconciliationFinding
 )
-from common.workflows import (
+from perpetua.common.workflows import (
     WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowStateView, WorkflowRunner
 )
-from engine import advance_once
-from common.reconciliation import run_reconciliation_sweep
+from perpetua.engine import advance_once
+from perpetua.common.reconciliation import run_reconciliation_sweep
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)

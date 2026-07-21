@@ -3,9 +3,9 @@ import datetime
 import pytest
 from sqlalchemy import select
 
-from common.db import get_session
-from common.models import Timer, WorkflowExecution, Event, Task
-from api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import Timer, WorkflowExecution, Event, Task
+from perpetua.api.main import app
 from fastapi.testclient import TestClient
 
 from tests.conftest import TEST_ADMIN_HEADERS
@@ -18,7 +18,7 @@ def clean_db():
         session.execute(Task.__table__.delete())
         session.execute(Timer.__table__.delete())
         session.execute(Event.__table__.delete())
-        from common.models import ExecutionCheckpoint, AdminAuditEvent
+        from perpetua.common.models import ExecutionCheckpoint, AdminAuditEvent
         session.execute(AdminAuditEvent.__table__.delete())
         session.execute(ExecutionCheckpoint.__table__.delete())
         session.execute(WorkflowExecution.__table__.delete())

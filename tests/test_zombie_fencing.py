@@ -3,8 +3,8 @@ import pytest
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 
-from common.models import WorkflowExecution, Event, Task
-from worker.activity_runtime import (
+from perpetua.common.models import WorkflowExecution, Event, Task
+from perpetua.worker.activity_runtime import (
     ACTIVITY_REGISTRY, ActivityDefinition, ExecutionMode, execute_leased_external
 )
 

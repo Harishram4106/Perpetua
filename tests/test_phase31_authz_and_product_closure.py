@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from api.main import app
+from perpetua.api.main import app
 from tests.conftest import TEST_ADMIN_HEADERS, TEST_USER_HEADERS
 
 # 1. Public route access

@@ -1,8 +1,8 @@
 import uuid
 import pytest
 from datetime import datetime, timezone
-from common.db import get_session
-from common.models import WorkflowExecution, Task
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Task
 
 def test_central_validation_boundary():
     # Verify that get_session() intercepts and enforces invariants before commit

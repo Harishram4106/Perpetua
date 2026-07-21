@@ -1,11 +1,11 @@
 import uuid
 from sqlalchemy import select
 
-from common.db import get_session
-from common.models import (
+from perpetua.common.db import get_session
+from perpetua.common.models import (
     WorkflowExecution, Event, Task
 )
-from engine import enqueue_workflow_task_if_needed, _wake_up_parent
+from perpetua.engine import enqueue_workflow_task_if_needed, _wake_up_parent
 
 def test_b30_1_terminal_immutability_enforced(clean_db):
     """Verify that enqueue_workflow_task_if_needed does not enqueue tasks on terminal executions."""

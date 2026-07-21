@@ -4,10 +4,10 @@ import pytest
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from common.models import WorkflowExecution, Task, Event
-from common.exceptions import NonRetryableError
-from worker.main import run_once
-from worker.activity_runtime import ACTIVITY_REGISTRY, ActivityDefinition, ExecutionMode
+from perpetua.common.models import WorkflowExecution, Task, Event
+from perpetua.common.exceptions import NonRetryableError
+from perpetua.worker.main import run_once
+from perpetua.worker.activity_runtime import ACTIVITY_REGISTRY, ActivityDefinition, ExecutionMode
 
 # Test activities
 def always_fail(session, input_data=None):
@@ -202,7 +202,7 @@ def test_resumable_phase_2_failure(db_engine):
             lease_expires_at=datetime.now(timezone.utc) - timedelta(hours=1)  # type: ignore
         ))
         
-        from common.models import SideEffect
+        from perpetua.common.models import SideEffect
         session.add(SideEffect(
             id=uuid.uuid4(), idempotency_key=f"{execution_id}:1", target="ChargeActivity", payload={"charge_id": "ch_123"}, status="SUCCEEDED"
         ))
@@ -219,7 +219,7 @@ def test_resumable_phase_2_failure(db_engine):
         mock_state["called"] = True
         raise Exception("Simulated Phase 2 crash")
         
-    with patch("worker.activity_runtime.uuid.uuid4", side_effect=mock_uuid4):
+    with patch("perpetua.worker.activity_runtime.uuid.uuid4", side_effect=mock_uuid4):
         with Session(db_engine) as session:
             processed = run_once()
             assert processed is True
@@ -234,7 +234,7 @@ def test_resumable_phase_2_failure(db_engine):
         assert any(e.event_type == "ActivityTaskFailed" for e in events)
 
     # Now let it succeed
-    with patch("worker.activity_runtime.uuid.uuid4", side_effect=uuid.uuid4):
+    with patch("perpetua.worker.activity_runtime.uuid.uuid4", side_effect=uuid.uuid4):
         with Session(db_engine) as session:
             task = session.execute(select(Task).where(Task.execution_id == execution_id, Task.task_type == "ACTIVITY_TASK")).scalar_one()
             task.available_at = datetime.now(timezone.utc) - timedelta(hours=1)  # type: ignore

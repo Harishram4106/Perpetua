@@ -4,15 +4,15 @@ import threading
 import time
 from sqlalchemy import select
 
-from common.db import get_session
-from common.models import ExecutionCheckpoint, Timer, WorkflowExecution, Event, Task
-from worker.activity_runtime import (
+from perpetua.common.db import get_session
+from perpetua.common.models import ExecutionCheckpoint, Timer, WorkflowExecution, Event, Task
+from perpetua.worker.activity_runtime import (
     ACTIVITY_REGISTRY,
     ActivityDefinition,
     ExecutionMode,
     execute_leased_external
 )
-from orchestrator.main import sweep_cancelled_executions
+from perpetua.orchestrator.main import sweep_cancelled_executions
 
 
 @pytest.fixture(autouse=True)

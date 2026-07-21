@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from common.models import WorkflowExecution, Event, Task
+from perpetua.common.models import WorkflowExecution, Event, Task
 
 def test_three_sequential_activities(db_session, register_workflow_fixture, start_execution, drive_to_terminal, complete_oldest_activity):
     """

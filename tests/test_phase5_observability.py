@@ -15,10 +15,10 @@ from datetime import datetime, timezone, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from api.main import app
-from common.db import get_session
-from common.models import ExecutionCheckpoint, Timer, AdminAuditEvent, Event, Task, WorkflowExecution, SideEffect
-from common.diagnosis import (
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import ExecutionCheckpoint, Timer, AdminAuditEvent, Event, Task, WorkflowExecution, SideEffect
+from perpetua.common.diagnosis import (
     HEALTH_RESUMABLE_RECLAIMABLE,
     HEALTH_STUCK,
     HEALTH_WAITING_ON_LEASE,

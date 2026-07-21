@@ -19,7 +19,7 @@ _TEST_ADMIN_KEY = jwt.encode({"sub": "22222222-2222-2222-2222-222222222222", "ro
 TEST_USER_HEADERS = {"Authorization": f"Bearer {_TEST_USER_KEY}"}
 TEST_ADMIN_HEADERS = {"Authorization": f"Bearer {_TEST_ADMIN_KEY}"}
 
-from common.models import WorkflowExecution, Event, Task, SideEffectCounter
+from perpetua.common.models import WorkflowExecution, Event, Task, SideEffectCounter
 
 
 # ==============================================================================
@@ -32,8 +32,8 @@ try:
     # advance_once(session: Session, execution_id: uuid.UUID) -> bool
     # register_workflow(name: str, fn: callable) -> None
     try:
-        from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
-        from engine import advance_once
+        from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
+        from perpetua.engine import advance_once
         
         def register_workflow(name, fn):
             # Tests might re-register, so unregister if exists
@@ -43,7 +43,7 @@ try:
             
     except ImportError:
         # Fallback if the code doesn't have common.workflows
-        from engine import advance_once
+        from perpetua.engine import advance_once
         def register_workflow(*args, **kwargs):
             raise NotImplementedError("WORKFLOW_REGISTRY is missing")
 except ImportError:
@@ -80,16 +80,16 @@ def db_engine():
     
     # Run alembic migrations
     try:
-        subprocess.run(["alembic", "upgrade", "head"], check=True, capture_output=True)
+        subprocess.run(["alembic", "-c", "db/alembic.ini", "upgrade", "head"], check=True, capture_output=True)
     except subprocess.CalledProcessError as e:
         pytest.fail(f"Alembic migration failed: {e.stderr.decode()}")
 
     engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
 
     # Patch common.db so that the application uses the test database
-    import common.db
-    common.db.engine = engine
-    common.db.SessionLocal.configure(bind=engine)
+    import perpetua.common.db
+    perpetua.common.db.engine = engine
+    perpetua.common.db.SessionLocal.configure(bind=engine)
 
     yield engine
     engine.dispose()

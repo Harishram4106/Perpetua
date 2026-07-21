@@ -2,11 +2,11 @@ from fastapi.testclient import TestClient
 import uuid
 from sqlalchemy import select
 
-from api.main import app
-from common.db import get_session
-from common.models import WorkflowExecution, Timer, Event
-from orchestrator.main import run_once, sweep_timers
-from common.diagnosis import HEALTH_WAITING_ON_TIMER, HEALTH_WAITING_ON_SIGNAL
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Timer, Event
+from perpetua.orchestrator.main import run_once, sweep_timers
+from perpetua.common.diagnosis import HEALTH_WAITING_ON_TIMER, HEALTH_WAITING_ON_SIGNAL
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)
@@ -54,7 +54,7 @@ def test_timer_and_signal_durable_waiting():
         for e in events:
             print(e.seq, e.event_type, e.payload)
             
-    from worker.main import run_once as worker_run_once
+    from perpetua.worker.main import run_once as worker_run_once
     assert worker_run_once() is True
     
     # Run orchestrator to handle activity completion
@@ -97,7 +97,7 @@ def test_sweep_timers_skips_cancelled_executions():
     orchestrator sweep loop.
     """
     import datetime
-    from common.models import Task
+    from perpetua.common.models import Task
 
     # Create a cancelled execution with a pending timer
     execution_id = uuid.uuid4()

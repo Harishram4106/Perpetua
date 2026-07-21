@@ -1,12 +1,12 @@
 import uuid
 import pytest
 
-from common.workflows import (
+from perpetua.common.workflows import (
     ActivityState, WorkflowStateView, WorkflowRunner,
     WorkflowContext, WorkflowDefinition, WorkflowRegistry,
     ScheduleActivity, CompleteWorkflow, FailWorkflow, AwaitActivityResult
 )
-from workflows.branching_demo import branching_demo_fn, validate_branching_input
+from perpetua.workflows.branching_demo import branching_demo_fn, validate_branching_input
 
 class DummyEvent:
     def __init__(self, event_type, seq, payload=None):

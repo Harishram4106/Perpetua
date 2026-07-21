@@ -3,16 +3,16 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
-from common.models import WorkflowExecution, Event, Task
-from common.workflows import WorkflowStateView
-from common.diagnosis import (
+from perpetua.common.models import WorkflowExecution, Event, Task
+from perpetua.common.workflows import WorkflowStateView
+from perpetua.common.diagnosis import (
     diagnose_execution,
     ExecutionSnapshot,
     TaskSnapshot,
     HEALTH_STUCK_TERMINAL_TASK_NO_PROPAGATION,
     HEALTH_STUCK_EVENT_MISMATCH
 )
-from worker.activity_runtime import handle_activity_failure, ActivityDefinition
+from perpetua.worker.activity_runtime import handle_activity_failure, ActivityDefinition
 
 def _now():
     return datetime.now(timezone.utc)
@@ -122,7 +122,7 @@ def test_diagnosis_stuck_event_mismatch():
     task_snap = TaskSnapshot(id=uuid.uuid4(), task_type="ACTIVITY_TASK", status="PENDING", attempt=3, related_seq=1, claimed_by=None, claimed_at=None, lease_expires_at=None, last_heartbeat_at=None, available_at=now + timedelta(seconds=10), created_at=now)
     
     # But state view says it failed terminally
-    from common.workflows import ActivityState
+    from perpetua.common.workflows import ActivityState
     state_view = WorkflowStateView(
         execution_id=exec_snap.id, workflow_type="test", workflow_version="1", input={},
         activities=[ActivityState(name="Dummy", input={}, status="FAILED", scheduled_seq=1)],

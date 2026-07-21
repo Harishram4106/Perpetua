@@ -1,8 +1,8 @@
 import uuid
 from fastapi.testclient import TestClient
-from api.main import app
-from common.db import get_session
-from common.models import WorkflowExecution
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)

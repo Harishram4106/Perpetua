@@ -19,7 +19,7 @@ services:
 
   migrate:
     build: .
-    command: ["alembic", "upgrade", "head"]
+    command: ["alembic", "-c", "db/alembic.ini", "upgrade", "head"]
     environment:
       - DATABASE_URL=postgresql+psycopg://perpetua:perpetua@db:5432/perpetua
     depends_on:
@@ -43,7 +43,7 @@ services:
 
   worker:
     build: .
-    command: ["python", "-m", "worker.main"]
+    command: ["python", "-m", "perpetua.worker.main"]
     environment:
       - DATABASE_URL=postgresql+psycopg://perpetua:perpetua@db:5432/perpetua
       - LOG_LEVEL=INFO
@@ -55,7 +55,7 @@ services:
 
   orchestrator:
     build: .
-    command: ["python", "-m", "orchestrator.main"]
+    command: ["python", "-m", "perpetua.orchestrator.main"]
     environment:
       - DATABASE_URL=postgresql+psycopg://perpetua:perpetua@db:5432/perpetua
       - LOG_LEVEL=INFO

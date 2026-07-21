@@ -27,16 +27,16 @@ db-down-docker:
 	docker compose down
 
 migrate:
-	$(PYTHON) -m alembic upgrade head
+	$(PYTHON) -m alembic -c db/alembic.ini upgrade head
 
 run-api:
-	$(UVICORN) api.main:app --reload --port 8000
+	$(UVICORN) perpetua.api.main:app --reload --port 8000
 
 run-orchestrator:
-	$(PYTHON) -m orchestrator.main
+	$(PYTHON) -m perpetua.orchestrator.main
 
 run-worker:
-	$(PYTHON) -m worker.main
+	$(PYTHON) -m perpetua.worker.main
 
 frontend:
 	cd frontend && npm run dev

@@ -6,11 +6,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from common.models import SideEffect
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
-from engine import advance_once
-from worker.side_effects import SIDE_EFFECT_REGISTRY, run_side_effect_once
-from api.main import app
+from perpetua.common.models import SideEffect
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
+from perpetua.engine import advance_once
+from perpetua.worker.side_effects import SIDE_EFFECT_REGISTRY, run_side_effect_once
+from perpetua.api.main import app
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)
@@ -106,7 +106,7 @@ def test_side_effect_lifecycle_and_retry(db_session: Session):
 
 def _make_se_snapshot(idempotency_key: str, status: str = "PENDING"):
     """Build a minimal SideEffectSnapshot for drift tests."""
-    from common.diagnosis import SideEffectSnapshot
+    from perpetua.common.diagnosis import SideEffectSnapshot
     from datetime import datetime, timezone
     return SideEffectSnapshot(
         id=uuid.uuid4(),
@@ -124,7 +124,7 @@ def _make_se_snapshot(idempotency_key: str, status: str = "PENDING"):
 
 def test_drift_detection_no_drift():
     """When outbox rows match events exactly there should be no drift."""
-    from common.diagnosis import detect_side_effect_drift
+    from perpetua.common.diagnosis import detect_side_effect_drift
     exec_id = str(uuid.uuid4())
     se1 = _make_se_snapshot(f"{exec_id}:3")
     se2 = _make_se_snapshot(f"{exec_id}:7")
@@ -137,7 +137,7 @@ def test_drift_detection_no_drift():
 
 def test_drift_detection_with_drift():
     """Detects both orphaned rows and missing rows correctly."""
-    from common.diagnosis import detect_side_effect_drift
+    from perpetua.common.diagnosis import detect_side_effect_drift
     exec_id = str(uuid.uuid4())
     # Row exists but no matching event (orphaned)
     se_orphan = _make_se_snapshot(f"{exec_id}:5")

@@ -4,11 +4,11 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from common.models import WorkflowExecution, SideEffect, Event, Task, ReconciliationFinding
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowStateView, WorkflowRunner
-from engine import advance_once
-from worker.side_effects import SIDE_EFFECT_REGISTRY, run_side_effect_once
-from common.reconciliation import run_reconciliation_sweep
+from perpetua.common.models import WorkflowExecution, SideEffect, Event, Task, ReconciliationFinding
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowStateView, WorkflowRunner
+from perpetua.engine import advance_once
+from perpetua.worker.side_effects import SIDE_EFFECT_REGISTRY, run_side_effect_once
+from perpetua.common.reconciliation import run_reconciliation_sweep
 
 # ---------------------------------------------------------------------------
 # Test stubs & registries helpers
@@ -145,7 +145,7 @@ def test_t24_1_replay_does_not_duplicate_logical_side_effect(db_session: Session
 def test_t24_2_structural_mismatch_on_replay_fails_deterministically(db_session: Session):
     """T24.2 — If workflow code changes definition during replay, fail with non-determinism error."""
     exec_id = uuid.uuid4()
-    from common.workflows import SideEffectState
+    from perpetua.common.workflows import SideEffectState
     
     # Pre-populate history saying target_24 was scheduled with payload={"value": 100}
     view = WorkflowStateView(

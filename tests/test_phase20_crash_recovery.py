@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
-from common.models import Event, Task, WorkflowExecution, SideEffect
+from perpetua.common.models import Event, Task, WorkflowExecution, SideEffect
 
 
 @pytest.fixture
@@ -59,7 +59,7 @@ def test_i1_activity_task_lease_expiration_fails(db_session, setup_execution):
     db_session.commit()
 
     # Sweeper runs
-    from orchestrator.main import sweep_expired_tasks
+    from perpetua.orchestrator.main import sweep_expired_tasks
     did_work = sweep_expired_tasks()
     assert did_work is True
     
@@ -94,7 +94,7 @@ def test_i3_sweeper_identifies_terminal_execution_and_marks_ignored(db_session, 
     db_session.commit()
     
     # Sweeper runs
-    from orchestrator.main import sweep_terminal_stranded_tasks
+    from perpetua.orchestrator.main import sweep_terminal_stranded_tasks
     did_work = sweep_terminal_stranded_tasks()
     assert did_work is True
     
@@ -141,7 +141,7 @@ def test_i4_sweeper_identifies_stale_activity_and_marks_done_without_duplicate_f
     
     db_session.commit()
     
-    from orchestrator.main import sweep_expired_tasks
+    from perpetua.orchestrator.main import sweep_expired_tasks
     did_work = sweep_expired_tasks()
     assert did_work is True
     
@@ -156,7 +156,7 @@ def test_i4_sweeper_identifies_stale_activity_and_marks_done_without_duplicate_f
 
 
 def test_i6_leased_phase2_resumable_tasks_claimed_by_efrr(db_session, setup_execution):
-    from common.scheduler import _claim_resumable_phase2
+    from perpetua.common.scheduler import _claim_resumable_phase2
     
     exec_id = setup_execution()
     
@@ -194,7 +194,7 @@ def test_i6_leased_phase2_resumable_tasks_claimed_by_efrr(db_session, setup_exec
 
 
 def test_i7_leased_external_tasks_no_side_effect_reclaimed(db_session, setup_execution):
-    from common.scheduler import _claim_lease_expired_no_se
+    from perpetua.common.scheduler import _claim_lease_expired_no_se
     
     exec_id = setup_execution()
     
@@ -228,7 +228,7 @@ def test_i7_leased_external_tasks_no_side_effect_reclaimed(db_session, setup_exe
 
 
 def test_i2_workflow_task_lease_expiration_allows_another_orchestrator(db_session, setup_execution):
-    from common.scheduler import _claim_workflow_task
+    from perpetua.common.scheduler import _claim_workflow_task
 
     exec_id = setup_execution()
     
@@ -249,7 +249,7 @@ def test_i2_workflow_task_lease_expiration_allows_another_orchestrator(db_sessio
 
 
 def test_i5_duplicate_workflow_tasks_do_not_double_append_events(db_session, setup_execution):
-    from engine import advance_once
+    from perpetua.engine import advance_once
     
     exec_id = setup_execution(workflow_type="charge_demo")
     

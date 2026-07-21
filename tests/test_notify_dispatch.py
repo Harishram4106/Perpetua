@@ -9,9 +9,9 @@ instead of sleeping a full poll interval.
 import time
 import uuid
 
-from common.db import get_session
-from common.models import WorkflowExecution, Task
-from common.notify import TaskListener
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Task
+from perpetua.common.notify import TaskListener
 
 
 def _insert_task(execution_id):

@@ -48,7 +48,7 @@ def api_client(db_engine):
     os.environ.setdefault("PERPETUA_CORS_ORIGINS", "http://localhost:5173")
 
     from fastapi.testclient import TestClient
-    from api.main import app
+    from perpetua.api.main import app
     with TestClient(app, raise_server_exceptions=False) as client:
         yield client
 
@@ -261,10 +261,10 @@ class TestAuditRecords:
         """
         from datetime import timedelta, datetime, timezone
         from sqlalchemy import select
-        from common.models import (
+        from perpetua.common.models import (
             WorkflowExecution, Event, Task, AdminAuditEvent
         )
-        from common.db import get_session as _get_session
+        from perpetua.common.db import get_session as _get_session
 
         exec_id = uuid.uuid4()
         task_id = uuid.uuid4()
@@ -361,8 +361,8 @@ class TestPagination:
 
     def test_pagination_offset_works(self, api_client, clean_db):
         """Create 3 executions, verify offset pagination returns non-overlapping subsets."""
-        from common.db import get_session as _get_session
-        from common.models import WorkflowExecution, Event, Task
+        from perpetua.common.db import get_session as _get_session
+        from perpetua.common.models import WorkflowExecution, Event, Task
 
         exec_ids = [uuid.uuid4() for _ in range(3)]
         with _get_session() as session:

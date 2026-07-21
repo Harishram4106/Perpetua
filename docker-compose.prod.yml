@@ -19,7 +19,7 @@ services:
   migrate:
     image: perpetua-api:latest
     build: .
-    command: ["alembic", "upgrade", "head"]
+    command: ["alembic", "-c", "db/alembic.ini", "upgrade", "head"]
     env_file:
       - .env
     environment:
@@ -53,7 +53,7 @@ services:
   worker:
     image: perpetua-worker:latest
     build: .
-    command: ["python", "-m", "worker.main"]
+    command: ["python", "-m", "perpetua.worker.main"]
     restart: always
     env_file:
       - .env
@@ -68,7 +68,7 @@ services:
   orchestrator:
     image: perpetua-orchestrator:latest
     build: .
-    command: ["python", "-m", "orchestrator.main"]
+    command: ["python", "-m", "perpetua.orchestrator.main"]
     restart: always
     env_file:
       - .env

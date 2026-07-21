@@ -4,16 +4,16 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from fastapi.testclient import TestClient
 
-from common.db import get_session
-from common.models import (
+from perpetua.common.db import get_session
+from perpetua.common.models import (
     WorkflowExecution, Event, Task, Timer, ExecutionCheckpoint, SideEffect
 )
-from common.workflows import (
+from perpetua.common.workflows import (
     WORKFLOW_REGISTRY, WorkflowDefinition
 )
-from engine import advance_once
-from common.reconciliation import run_reconciliation_sweep
-from api.main import app
+from perpetua.engine import advance_once
+from perpetua.common.reconciliation import run_reconciliation_sweep
+from perpetua.api.main import app
 
 # ---------------------------------------------------------------------------
 # Test Workflow Definition
@@ -170,7 +170,7 @@ def test_g29_4_stale_checkpoint_overridden_by_event_truth(clean_db):
         session.add(task)
         
         # Stale Checkpoint: claims active wait is None, which contradicts SignalWaitStarted seq 2
-        from common.workflows import WorkflowStateView
+        from perpetua.common.workflows import WorkflowStateView
         stale_view = WorkflowStateView(
             execution_id=exec_id, workflow_type="phase29_test_workflow", workflow_version="1",
             input={}, activities=[], side_effects=[], timers=[], unconsumed_signals=[], consumed_signals=[], child_workflows=[],
@@ -197,7 +197,7 @@ def test_g29_4_stale_checkpoint_overridden_by_event_truth(clean_db):
 
 def test_g29_5a_drifted_side_effect_findings(clean_db):
     """Verify that diagnosis flags drifted side effects."""
-    from common.diagnosis import diagnose_execution, build_execution_snapshot, build_side_effect_snapshot, HEALTH_DRIFTED_SIDE_EFFECT_MISMATCH
+    from perpetua.common.diagnosis import diagnose_execution, build_execution_snapshot, build_side_effect_snapshot, HEALTH_DRIFTED_SIDE_EFFECT_MISMATCH
     exec_id = uuid.uuid4()
     
     execution = WorkflowExecution(
@@ -209,7 +209,7 @@ def test_g29_5a_drifted_side_effect_findings(clean_db):
         id=uuid.uuid4(), idempotency_key=f"{exec_id}:2", status="SUCCEEDED", target="se", payload={}, result={"val": 1}
     )
     
-    from common.workflows import WorkflowStateView
+    from perpetua.common.workflows import WorkflowStateView
     sv = WorkflowStateView(
         execution_id=exec_id, workflow_type="phase29_test_workflow", workflow_version="1",
         input={}, activities=[], side_effects=[], timers=[], unconsumed_signals=[], consumed_signals=[], child_workflows=[]
@@ -228,7 +228,7 @@ def test_g29_5a_drifted_side_effect_findings(clean_db):
 
 def test_g29_5b_drifted_timer_findings(clean_db):
     """Verify that diagnosis flags drifted timers."""
-    from common.diagnosis import diagnose_execution, build_execution_snapshot, build_timer_snapshot, HEALTH_DRIFTED_TIMER_MISMATCH
+    from perpetua.common.diagnosis import diagnose_execution, build_execution_snapshot, build_timer_snapshot, HEALTH_DRIFTED_TIMER_MISMATCH
     exec_id = uuid.uuid4()
     
     execution = WorkflowExecution(
@@ -241,7 +241,7 @@ def test_g29_5b_drifted_timer_findings(clean_db):
     )
     
     # But state view has no timers
-    from common.workflows import WorkflowStateView
+    from perpetua.common.workflows import WorkflowStateView
     sv = WorkflowStateView(
         execution_id=exec_id, workflow_type="phase29_test_workflow", workflow_version="1",
         input={}, activities=[], side_effects=[], timers=[], unconsumed_signals=[], consumed_signals=[], child_workflows=[]
@@ -261,8 +261,8 @@ def test_g29_5b_drifted_timer_findings(clean_db):
 
 def test_g29_5c_drifted_signal_findings(clean_db):
     """Verify that diagnosis flags signal history corruption."""
-    from common.diagnosis import diagnose_execution, build_execution_snapshot, HEALTH_DRIFTED_SIGNAL_CORRUPTION
-    from common.models import Event
+    from perpetua.common.diagnosis import diagnose_execution, build_execution_snapshot, HEALTH_DRIFTED_SIGNAL_CORRUPTION
+    from perpetua.common.models import Event
     exec_id = uuid.uuid4()
     
     execution = WorkflowExecution(
@@ -274,7 +274,7 @@ def test_g29_5c_drifted_signal_findings(clean_db):
     ev1 = Event(id=uuid.uuid4(), execution_id=exec_id, seq=1, event_type="WorkflowStarted", payload={})
     ev2 = Event(id=uuid.uuid4(), execution_id=exec_id, seq=2, event_type="SignalConsumed", payload={"signal_id": str(sig_id), "signal_name": "approval"})
     
-    from common.workflows import WorkflowStateView
+    from perpetua.common.workflows import WorkflowStateView
     sv = WorkflowStateView(
         execution_id=exec_id, workflow_type="phase29_test_workflow", workflow_version="1",
         input={}, activities=[], side_effects=[], timers=[], unconsumed_signals=[], consumed_signals=[{"signal_id": str(sig_id), "signal_name": "approval"}], child_workflows=[]

@@ -1,7 +1,7 @@
 import uuid
 import pytest
-from common.models import WorkflowExecution, Task
-from common.invariants import assert_task_consistency, assert_execution_consistency
+from perpetua.common.models import WorkflowExecution, Task
+from perpetua.common.invariants import assert_task_consistency, assert_execution_consistency
 
 def test_assert_task_consistency():
     execution = WorkflowExecution(id=uuid.uuid4(), status="RUNNING")

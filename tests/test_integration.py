@@ -14,9 +14,9 @@ import uuid
 
 from sqlalchemy import select
 
-import orchestrator.main as orchestrator
-import worker.main as worker
-from common.models import Event, Task, WorkflowExecution
+import perpetua.orchestrator.main as orchestrator
+import perpetua.worker.main as worker
+from perpetua.common.models import Event, Task, WorkflowExecution
 
 
 def test_order_demo_end_to_end_via_real_worker_and_orchestrator(db_session):

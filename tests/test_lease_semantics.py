@@ -4,8 +4,8 @@ import pytest
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from common.models import WorkflowExecution, Task, Event
-from worker.main import run_once, WORKER_ID
+from perpetua.common.models import WorkflowExecution, Task, Event
+from perpetua.worker.main import run_once, WORKER_ID
 
 @pytest.fixture
 def base_execution(db_engine):

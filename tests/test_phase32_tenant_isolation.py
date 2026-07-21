@@ -1,6 +1,6 @@
 def dummy_workflow(): pass
 from fastapi.testclient import TestClient
-from api.main import app
+from perpetua.api.main import app
 import jwt
 from tests.conftest import _TEST_JWT_SECRET
 

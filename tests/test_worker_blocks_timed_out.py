@@ -1,10 +1,10 @@
 import uuid
 import pytest
 
-from common.db import get_session
-from common.models import ExecutionCheckpoint, Timer, WorkflowExecution, Event, Task
-from worker.main import run_once
-from worker.activity_runtime import ACTIVITY_REGISTRY, ActivityDefinition, ExecutionMode
+from perpetua.common.db import get_session
+from perpetua.common.models import ExecutionCheckpoint, Timer, WorkflowExecution, Event, Task
+from perpetua.worker.main import run_once
+from perpetua.worker.activity_runtime import ACTIVITY_REGISTRY, ActivityDefinition, ExecutionMode
 
 
 @pytest.fixture(autouse=True)

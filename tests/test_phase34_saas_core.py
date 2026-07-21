@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
-from api.main import app
-from common.db import get_session
-from common.models import User, Organization, OrganizationMember, APIKey
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import User, Organization, OrganizationMember, APIKey
 
 client = TestClient(app)
 

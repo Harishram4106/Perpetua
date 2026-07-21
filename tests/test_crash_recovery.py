@@ -29,9 +29,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import orchestrator.main as orchestrator
-import worker.main as worker
-from common.models import Event, SideEffectCounter, Task, WorkflowExecution
+import perpetua.orchestrator.main as orchestrator
+import perpetua.worker.main as worker
+from perpetua.common.models import Event, SideEffectCounter, Task, WorkflowExecution
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRASH_SCRIPT = os.path.join(REPO_ROOT, "tests", "_crash_subprocess_worker.py")

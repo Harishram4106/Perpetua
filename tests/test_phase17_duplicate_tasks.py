@@ -1,14 +1,14 @@
 import uuid
 from fastapi.testclient import TestClient
-from api.main import app
-from common.db import get_session
-from common.models import Task, Event
-from engine import advance_once
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import Task, Event
+from perpetua.engine import advance_once
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)
 
-from common.workflows import WorkflowDefinition, WorkflowContext, WORKFLOW_REGISTRY
+from perpetua.common.workflows import WorkflowDefinition, WorkflowContext, WORKFLOW_REGISTRY
 
 def simple_signal_wf(ctx: WorkflowContext):
     ctx.wait_for_signal("go")

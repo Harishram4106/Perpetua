@@ -1,5 +1,5 @@
 import json
-from api.main import app
+from perpetua.api.main import app
 from fastapi.openapi.utils import get_openapi
 
 openapi_schema = get_openapi(

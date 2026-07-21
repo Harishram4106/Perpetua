@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
-from api.main import app
-from common.db import get_db_dependency
+from perpetua.api.main import app
+from perpetua.common.db import get_db_dependency
 
 client = TestClient(app)
 

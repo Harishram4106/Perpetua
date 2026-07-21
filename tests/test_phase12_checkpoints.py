@@ -1,9 +1,9 @@
 import uuid
 
-from common.db import get_session
-from common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
-import engine
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowContext
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
+from perpetua import engine
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowContext
 
 def dummy_long_workflow(ctx: WorkflowContext) -> dict:
     for i in range(100):

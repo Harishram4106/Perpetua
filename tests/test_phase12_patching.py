@@ -1,8 +1,8 @@
 import uuid
 
-from common.db import get_session
-from common.models import WorkflowExecution, Event, Task
-import engine
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Event, Task
+from perpetua import engine
 
 def test_patch_evaluation(clean_db):
     """

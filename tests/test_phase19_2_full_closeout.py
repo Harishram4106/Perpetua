@@ -14,20 +14,20 @@ from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import select
 
-from common.models import (
+from perpetua.common.models import (
     WorkflowExecution, Event, Timer, Task, ReconciliationFinding,
 )
-from common.workflows import (
+from perpetua.common.workflows import (
     WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowStateView,
 )
-from common.diagnosis import (
+from perpetua.common.diagnosis import (
     diagnose_execution, build_execution_snapshot, build_task_snapshot,
     build_timer_snapshot,
     HEALTH_STUCK, HEALTH_WAITING_ON_SIGNAL,
 )
-from common.reconciliation import run_reconciliation_sweep
-from engine import advance_once, _wake_up_parent
-from orchestrator.main import sweep_timers
+from perpetua.common.reconciliation import run_reconciliation_sweep
+from perpetua.engine import advance_once, _wake_up_parent
+from perpetua.orchestrator.main import sweep_timers
 
 
 # ---------------------------------------------------------------------------
@@ -439,7 +439,7 @@ class TestSignalLifecycle:
             .with_for_update()
         ).scalar_one()
 
-        from common.diagnosis import TERMINAL_STATUSES
+        from perpetua.common.diagnosis import TERMINAL_STATUSES
         assert execution.status in TERMINAL_STATUSES
 
         # The API would reject here with HTTPException(409).
@@ -759,7 +759,7 @@ class TestTerminalSafety:
             select(WorkflowExecution).where(WorkflowExecution.id == exec_id)
         ).scalar_one()
 
-        from common.diagnosis import TERMINAL_STATUSES
+        from perpetua.common.diagnosis import TERMINAL_STATUSES
         assert execution.status in TERMINAL_STATUSES
         # The guard in api/main.py:275 ensures no events are appended.
         assert _event_count(db_session, exec_id) == 2
@@ -770,7 +770,7 @@ class TestTerminalSafety:
         execute_inline_transactional checks execution.status != RUNNING
         at lines 228-231 and returns without appending any events.
         """
-        from worker.activity_runtime import execute_inline_transactional, ACTIVITY_REGISTRY
+        from perpetua.worker.activity_runtime import execute_inline_transactional, ACTIVITY_REGISTRY
 
         exec_id = uuid.uuid4()
         execution = WorkflowExecution(

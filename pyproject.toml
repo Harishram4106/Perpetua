@@ -40,11 +40,7 @@ test = [
 ignore = ["E402", "E701", "E702", "F841", "F401"]
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["common*", "api*", "orchestrator*", "worker*"]
-
-[tool.setuptools]
-py-modules = ["engine"]
+where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -28,10 +28,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import orchestrator.main as orchestrator
-import worker.main as worker
-from common.models import Event, SideEffect, Task, WorkflowExecution
-from common.workflows import WorkflowContext
+import perpetua.orchestrator.main as orchestrator
+import perpetua.worker.main as worker
+from perpetua.common.models import Event, SideEffect, Task, WorkflowExecution
+from perpetua.common.workflows import WorkflowContext
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRASH_SCRIPT = os.path.join(REPO_ROOT, "tests", "_crash_subprocess_charge_worker.py")
@@ -41,7 +41,7 @@ def charge_demo_workflow(ctx: WorkflowContext) -> None:
     ctx.activity("ChargeActivity", ctx.input)
 
 
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition
 if ("charge_demo", "1") in WORKFLOW_REGISTRY._workflows:
     del WORKFLOW_REGISTRY._workflows[("charge_demo", "1")]
 WORKFLOW_REGISTRY.register(WorkflowDefinition(name="charge_demo", fn=charge_demo_workflow))

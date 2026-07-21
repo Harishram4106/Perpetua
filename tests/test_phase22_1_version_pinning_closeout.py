@@ -3,12 +3,12 @@ import pytest
 from sqlalchemy import select
 from fastapi.testclient import TestClient
 
-from api.main import app
-from common.db import get_session
-from common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
-from common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowContext
-from common.diagnosis import HEALTH_MISSING_WORKFLOW_VERSION, HEALTH_NON_DETERMINISTIC_REPLAY
-from engine import advance_once
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
+from perpetua.common.workflows import WORKFLOW_REGISTRY, WorkflowDefinition, WorkflowContext
+from perpetua.common.diagnosis import HEALTH_MISSING_WORKFLOW_VERSION, HEALTH_NON_DETERMINISTIC_REPLAY
+from perpetua.engine import advance_once
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)

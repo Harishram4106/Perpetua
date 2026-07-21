@@ -1,10 +1,10 @@
 import uuid
 from sqlalchemy import select
 
-from common.models import WorkflowExecution, Event
-import engine
-from orchestrator.main import sweep_cancelled_executions
-from api.main import app
+from perpetua.common.models import WorkflowExecution, Event
+from perpetua import engine
+from perpetua.orchestrator.main import sweep_cancelled_executions
+from perpetua.api.main import app
 from fastapi.testclient import TestClient
 
 from tests.conftest import TEST_ADMIN_HEADERS
@@ -90,7 +90,7 @@ def test_child_workflow_cancel_cascade(db_session):
     def cancel_cascade_parent(ctx):
         ctx.child_workflow("looping_child_workflow", {})
         
-    from common.workflows import WorkflowDefinition, WORKFLOW_REGISTRY
+    from perpetua.common.workflows import WorkflowDefinition, WORKFLOW_REGISTRY
     WORKFLOW_REGISTRY.register(WorkflowDefinition("cancel_cascade_parent", cancel_cascade_parent))
 
     response = client.post("/workflows/start", json={

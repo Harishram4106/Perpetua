@@ -2,8 +2,8 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import select
 
-from common.models import WorkerRegistry, Task, WorkflowExecution, SideEffect
-from common.reconciliation import run_reconciliation_sweep, get_worker_liveness
+from perpetua.common.models import WorkerRegistry, Task, WorkflowExecution, SideEffect
+from perpetua.common.reconciliation import run_reconciliation_sweep, get_worker_liveness
 
 
 def test_get_worker_liveness():
@@ -114,7 +114,7 @@ def test_reconciliation_sweep_contradictory_resumable_state(db_session):
     db_session.commit()
 
     # We shouldn't auto-repair this because it's CRITICAL, but there should be a finding
-    from common.models import ReconciliationFinding
+    from perpetua.common.models import ReconciliationFinding
     findings = db_session.execute(
         select(ReconciliationFinding).where(ReconciliationFinding.execution_id == execution.id)
     ).scalars().all()

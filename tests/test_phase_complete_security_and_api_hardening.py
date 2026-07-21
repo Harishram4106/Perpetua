@@ -12,7 +12,7 @@ def api_client(db_engine):
     os.environ["PERPETUA_ADMIN_API_KEY"] = TEST_ADMIN_KEY
     os.environ.setdefault("PERPETUA_CORS_ORIGINS", "http://localhost:5173")
 
-    from api.main import app
+    from perpetua.api.main import app
     with TestClient(app, raise_server_exceptions=True) as client:
         yield client
 
@@ -31,8 +31,8 @@ def test_ownership_enforcement(api_client: TestClient, clean_db):
     get_resp = api_client.get(f"/executions/{exec_id}", headers=user_auth_headers)
     assert get_resp.status_code == 200
 
-    from common.db import get_session
-    from common.models import WorkflowExecution
+    from perpetua.common.db import get_session
+    from perpetua.common.models import WorkflowExecution
     with get_session() as session:
         ex = session.get(WorkflowExecution, uuid.UUID(exec_id))
         ex.tenant_id = "other_tenant"
@@ -70,8 +70,8 @@ def test_checkpoint_replay_failure_surfaces_cleanly(api_client: TestClient, clea
     assert start_resp.status_code == 201
     exec_id = start_resp.json()["id"]
 
-    from common.db import get_session
-    from common.models import ExecutionCheckpoint
+    from perpetua.common.db import get_session
+    from perpetua.common.models import ExecutionCheckpoint
     with get_session() as session:
         cp = ExecutionCheckpoint(
             id=uuid.uuid4(),

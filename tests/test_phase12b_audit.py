@@ -1,11 +1,11 @@
 import uuid
 
-from common.db import get_session
-from common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
-import engine
-from common.workflows import WorkflowStateView
-from common.diagnosis import HEALTH_CORRUPT_CHECKPOINT
-from api.main import _run_diagnosis
+from perpetua.common.db import get_session
+from perpetua.common.models import WorkflowExecution, Event, Task, ExecutionCheckpoint
+from perpetua import engine
+from perpetua.common.workflows import WorkflowStateView
+from perpetua.common.diagnosis import HEALTH_CORRUPT_CHECKPOINT
+from perpetua.api.main import _run_diagnosis
 
 def test_malformed_checkpoint_fails_closed(clean_db):
     """
@@ -54,7 +54,7 @@ def test_checkpoint_version_mismatch(clean_db):
     Test that if a checkpoint contains a different version than the execution, it fails.
     """
     def dummy_workflow(ctx): pass
-    from common.workflows import WorkflowDefinition, WORKFLOW_REGISTRY
+    from perpetua.common.workflows import WorkflowDefinition, WORKFLOW_REGISTRY
     WORKFLOW_REGISTRY.register(WorkflowDefinition(name="patch_demo", version="2", fn=dummy_workflow))
 
     execution_id = uuid.uuid4()

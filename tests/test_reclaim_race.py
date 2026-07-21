@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import func, select
 
-from common.models import WorkflowExecution, Event, Task, SideEffect
-from worker.main import run_once, _scheduled_activity_payload
-from worker.activity_runtime import execute_resumable_phase2, ACTIVITY_REGISTRY
+from perpetua.common.models import WorkflowExecution, Event, Task, SideEffect
+from perpetua.worker.main import run_once, _scheduled_activity_payload
+from perpetua.worker.activity_runtime import execute_resumable_phase2, ACTIVITY_REGISTRY
 
 @pytest.fixture
 def reclaim_state(db_engine):
@@ -135,8 +135,8 @@ def weakened_run_once():
     row-level lock (with_for_update(skip_locked=True)) intentionally removed
     from the initial Task selection to prove the race hazard is real.
     """
-    from common.db import get_session
-    from common.models import Task, WorkflowExecution
+    from perpetua.common.db import get_session
+    from perpetua.common.models import Task, WorkflowExecution
     from sqlalchemy import select
     
     with get_session() as session:

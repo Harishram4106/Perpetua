@@ -2,12 +2,12 @@ import uuid
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from api.main import app
-from common.db import get_session
-from common.models import (
+from perpetua.api.main import app
+from perpetua.common.db import get_session
+from perpetua.common.models import (
     WorkflowExecution, Event, Task, Timer, ExecutionCheckpoint
 )
-from common.reconciliation import run_reconciliation_sweep
+from perpetua.common.reconciliation import run_reconciliation_sweep
 
 from tests.conftest import TEST_ADMIN_HEADERS
 client = TestClient(app, headers=TEST_ADMIN_HEADERS)

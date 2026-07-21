@@ -12,8 +12,8 @@ Prints "COMPLETED_NORMALLY" if it reaches the end without being killed —
 if the harness sees that line, the crash hook did not fire, and the test
 proves nothing about the intended kill window.
 """
-from common.db import get_session
-import worker.main as worker
+from perpetua.common.db import get_session
+import perpetua.worker.main as worker
 
 with get_session() as session:
     worker.run_once()

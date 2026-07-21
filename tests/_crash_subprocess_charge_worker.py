@@ -17,8 +17,8 @@ test proves nothing about a real abrupt-death interleaving.
 """
 import time
 
-from common.db import get_session
-import worker.main as worker
+from perpetua.common.db import get_session
+import perpetua.worker.main as worker
 
 with get_session() as session:
     processed = worker.run_once()

@@ -28,7 +28,7 @@ import sys
 from sqlalchemy import text
 
 sys.path.insert(0, ".")
-from common.db import get_session  # noqa: E402
+from perpetua.common.db import get_session  # noqa: E402
 
 TERMINAL = ["COMPLETED", "FAILED", "CANCELLED", "TIMED_OUT", "TERMINATED"]
 BATCH = 500

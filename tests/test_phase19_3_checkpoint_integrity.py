@@ -7,8 +7,8 @@ preserves the wait state until the correct resolution event.
 """
 
 import uuid
-from common.workflows import WorkflowStateView, ActivityState, ChildWorkflowState
-from common.models import Event
+from perpetua.common.workflows import WorkflowStateView, ActivityState, ChildWorkflowState
+from perpetua.common.models import Event
 
 class TestCheckpointIntegrity:
     
